@@ -12,6 +12,13 @@ import { useTranslation } from "@/hooks/use-translation";
 import { httpClient } from "@/lib/http-client";
 import { useAuthStore } from "@/store/auth.store";
 
+const optionalMinString = (min: number, message: string) =>
+  yup
+    .string()
+    .transform((value) => (typeof value === "string" && value.trim() === "" ? undefined : value?.trim()))
+    .min(min, message)
+    .optional();
+
 // Onboarding Validation Schema
 const registerSchema = yup.object().shape({
   name: yup.string().min(3, "Name must be at least 3 characters").required("Owner's name is required"),
@@ -20,8 +27,8 @@ const registerSchema = yup.object().shape({
   password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
   storeName: yup.string().min(3, "Store name must be at least 3 characters").required("Pharmacy name is required"),
   address: yup.string().min(5, "Address must be at least 5 characters").required("Store address is required"),
-  license: yup.string().min(5, "License number must be at least 5 characters").required("Drug license is required"),
-  gst: yup.string().min(15, "GST number must be at least 15 characters").required("GST number is required"),
+  license: optionalMinString(5, "License number must be at least 5 characters"),
+  gst: optionalMinString(15, "GST number must be at least 15 characters"),
 });
 
 type RegisterFormData = yup.InferType<typeof registerSchema>;
@@ -57,8 +64,8 @@ export default function RegisterPage() {
         password: data.password,
         storeName: data.storeName,
         address: data.address,
-        licenseNumber: data.license,
-        gstNumber: data.gst,
+        licenseNumber: data.license || undefined,
+        gstNumber: data.gst || undefined,
         city: "Kolkata",
         state: "West Bengal",
       });
@@ -231,6 +238,7 @@ export default function RegisterPage() {
             <div>
               <label htmlFor="reg-license" className="mb-1.5 block text-xs font-medium text-muted">
                 {t("register.licenseLabel")}
+                {/* <span className="text-[11px] font-normal text-muted/75">({t("register.optionalTag")})</span> */}
               </label>
               <Input
                 id="reg-license"
@@ -249,6 +257,7 @@ export default function RegisterPage() {
             <div>
               <label htmlFor="reg-gst" className="mb-1.5 block text-xs font-medium text-muted">
                 {t("register.gstLabel")}
+                {/* <span className="text-[11px] font-normal text-muted/75">({t("register.optionalTag")})</span> */}
               </label>
               <Input
                 id="reg-gst"

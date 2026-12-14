@@ -841,6 +841,7 @@
     "addressLabel": "Store Location Address",
     "licenseLabel": "Drug License Number",
     "gstLabel": "GST Number",
+    "optionalTag": "Optional",
     "submit": "Submit Onboarding Form",
     "submitting": "Submitting Form...",
     "hasAccount": "Already registered?",
