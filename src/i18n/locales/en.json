@@ -1,0 +1,872 @@
+{
+  "common": {
+    "search": "Search",
+    "save": "Save Changes",
+    "export": "Export",
+    "view": "View",
+    "edit": "Edit",
+    "add": "Add",
+    "approve": "Approve",
+    "reject": "Reject",
+    "track": "Track",
+    "review": "Review",
+    "accept": "Accept",
+    "viewAll": "View all",
+    "showing": "Showing",
+    "of": "of",
+    "entries": "entries",
+    "notifications": "Notifications",
+    "syncNow": "Sync Now",
+    "saveSuccess": "Settings saved successfully"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "toggle": "Toggle theme"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "bn": "Bengali"
+  },
+  "home": {
+    "subtitle": "Pharmacy Marketplace — choose a portal to continue",
+    "adminTitle": "Super Admin",
+    "adminDesc": "Manage stores, orders, prescriptions, and platform health.",
+    "adminCta": "Open Admin Dashboard",
+    "merchantTitle": "Merchant Portal",
+    "merchantDesc": "Review prescriptions, track orders, inventory, and Marg ERP sync.",
+    "merchantCta": "Open Merchant Portal"
+  },
+  "roles": {
+    "superAdmin": "Super Admin",
+    "merchant": "Merchant"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "stores": "Stores",
+    "catalog": "Catalog",
+    "orders": "Orders",
+    "prescriptions": "Prescriptions",
+    "payments": "Payments",
+    "logistics": "Logistics",
+    "users": "Users",
+    "settings": "Settings",
+    "inventory": "Inventory",
+    "margSync": "Software Sync",
+    "delivery": "Delivery",
+    "analytics": "Analytics",
+    "healthcare": "Healthcare Ops",
+    "notifications": "Alerts & Dispatch"
+  },
+  "brand": {
+    "name": "MediHealth",
+    "tagline": "Total Health Solutions",
+    "adminTagline": "Pharmacy Marketplace",
+    "merchantTagline": "Merchant Portal"
+  },
+  "search": {
+    "admin": "Search stores, orders, prescriptions...",
+    "merchant": "Search orders, prescriptions..."
+  },
+  "system": {
+    "operational": "Your platform is running smoothly. All systems operational.",
+    "viewStatus": "View system status",
+    "margConnected": "ERP Software Connected",
+    "margOffline": "ERP Software Offline",
+    "lastSync": "Last sync"
+  },
+  "filters": {
+    "all": "All",
+    "active": "Active",
+    "pending": "Pending",
+    "suspended": "Suspended",
+    "inactive": "Inactive",
+    "outOfStock": "Out of Stock",
+    "inStock": "In Stock",
+    "lowStock": "Low Stock",
+    "processing": "Processing",
+    "ready": "Ready",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "underReview": "Under Review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "completed": "Completed",
+    "failed": "Failed",
+    "assigned": "Assigned",
+    "pickedUp": "Picked Up",
+    "inTransit": "In Transit"
+  },
+  "status": {
+    "pending": "Pending",
+    "processing": "Processing",
+    "under_review": "Under Review",
+    "ready": "Ready",
+    "shipped": "Shipped",
+    "in_transit": "In Transit",
+    "picked_up": "Picked Up",
+    "assigned": "Assigned",
+    "delivered": "Delivered",
+    "approved": "Approved",
+    "active": "Active",
+    "in_stock": "In Stock",
+    "online": "Online",
+    "completed": "Completed",
+    "success": "Success",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "failed": "Failed",
+    "suspended": "Suspended",
+    "inactive": "Inactive",
+    "out_of_stock": "Out of Stock",
+    "low_stock": "Low Stock",
+    "partial": "Partial"
+  },
+  "admin": {
+    "dashboard": {
+      "welcome": "Welcome back, Admin!",
+      "subtitle": "Here's what's happening with your platform today.",
+      "dateRange": "May 20 – May 26, 2025",
+      "pendingStores": "Pending Store Approvals",
+      "pendingStoresDesc": "Review and approve new store registrations",
+      "viewAllStores": "View All Stores"
+    },
+    "stores": {
+      "title": "Stores",
+      "description": "Manage pharmacy stores across the marketplace",
+      "addStore": "Add Store",
+      "allStores": "All Stores",
+      "allStoresDesc": "stores registered",
+      "owner": "Owner",
+      "location": "Location",
+      "revenue": "Revenue"
+    },
+    "catalog": {
+      "title": "Catalog",
+      "description": "Platform-wide product catalog management",
+      "addProduct": "Add Product",
+      "products": "Products",
+      "productsDesc": "products in catalog"
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Monitor orders across all marketplace stores",
+      "allOrders": "All Orders",
+      "ordersCount": "orders"
+    },
+    "prescriptions": {
+      "title": "Prescriptions",
+      "description": "Platform-wide prescription oversight and compliance",
+      "queue": "Prescription Queue",
+      "count": "prescriptions"
+    },
+    "payments": {
+      "title": "Payments",
+      "description": "Payouts, settlements, and transaction history",
+      "exportReport": "Export Report",
+      "totalPayouts": "Total Payouts (May)",
+      "pendingSettlements": "Pending Settlements",
+      "platformCommission": "Platform Commission",
+      "transactions": "Transactions"
+    },
+    "logistics": {
+      "title": "Logistics",
+      "description": "Delivery partners and shipment tracking across the platform",
+      "activeDeliveries": "Active deliveries",
+      "shipments": "Shipments",
+      "shipmentsDesc": "active shipments",
+      "route": "Route",
+      "driver": "Driver",
+      "eta": "ETA"
+    },
+    "users": {
+      "title": "Users",
+      "description": "Manage platform users, merchants, and staff",
+      "addUser": "Add User",
+      "allUsers": "All Users",
+      "usersCount": "users",
+      "phone": "Phone"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Platform configuration and system status",
+      "general": "General Settings",
+      "generalDesc": "Basic platform configuration",
+      "platformName": "Platform Name",
+      "supportEmail": "Support Email",
+      "commissionRate": "Commission Rate (%)",
+      "autoApprove": "Auto-approve Stores",
+      "autoApproveDesc": "Automatically approve new store registrations",
+      "maintenance": "Maintenance Mode",
+      "maintenanceDesc": "Temporarily disable the platform",
+      "notifications": "Notifications",
+      "notificationsDesc": "Alert preferences",
+      "emailAlerts": "Email Alerts",
+      "smsAlerts": "SMS Alerts",
+      "orderAlerts": "Order Alerts",
+      "systemStatus": "System Status",
+      "systemStatusDesc": "Service health and uptime",
+      "uptime": "Uptime"
+    }
+  },
+  "merchant": {
+    "dashboard": {
+      "subtitle": "Welcome back! Here's what's happening with your pharmacy today.",
+      "prescriptionReview": "Prescription Review",
+      "orderItems": "Order Items",
+      "ensureMatch": "Ensure medicines match prescription.",
+      "totalAmount": "Total Amount",
+      "approveRx": "Approve Prescription",
+      "rejectRx": "Reject Prescription",
+      "goToReview": "Go to Rx Review"
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Manage and fulfill customer orders",
+      "queue": "Order Queue",
+      "count": "orders",
+      "rx": "Rx"
+    },
+    "inventory": {
+      "title": "Inventory",
+      "description": "Stock levels, alerts, and catalog management",
+      "addItem": "Add Item",
+      "totalSkus": "Total SKUs",
+      "lowStock": "Low Stock",
+      "outOfStock": "Out of Stock",
+      "stockList": "Stock List",
+      "stockListDesc": "Current inventory levels",
+      "qty": "Qty",
+      "reorderAt": "Reorder At",
+      "expiry": "Expiry"
+    },
+    "prescriptions": {
+      "title": "Prescriptions",
+      "description": "Review and verify customer prescriptions",
+      "queue": "Prescription Queue",
+      "count": "prescriptions"
+    },
+    "margSync": {
+      "title": "Software Sync",
+      "description": "Billing & ERP software connectivity, credentials, and synchronization",
+      "connected": "Connected",
+      "disconnected": "Not Configured",
+      "integration": "Software Integration",
+      "version": "Connector",
+      "lastSync": "Last Sync",
+      "status": "Status",
+      "syncConfig": "Software & API Credentials",
+      "syncConfigDesc": "Configure your pharmacy software, client user ID, API token, and sync schedule",
+      "syncHistory": "Sync History",
+      "syncHistoryDesc": "Recent synchronization logs",
+      "recordsAffected": "records affected",
+      "autoSync": "Auto Sync",
+      "inventorySync": "Inventory Sync",
+      "orderExport": "Order Export",
+      "priceSync": "Price Sync",
+      "every15min": "Every 15 minutes",
+      "realtime": "Real-time",
+      "onNewOrder": "On new order",
+      "daily2am": "Daily at 2 AM"
+    },
+    "delivery": {
+      "title": "Delivery",
+      "description": "Track and manage order deliveries",
+      "active": "Active Deliveries",
+      "count": "deliveries",
+      "partner": "Partner",
+      "trackDelivery": "Track Delivery"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Pharmacy profile and preferences",
+      "profile": "Pharmacy Profile",
+      "pharmacyName": "Pharmacy Name",
+      "ownerName": "Owner Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "license": "License",
+      "gst": "GST Number",
+      "onlineStatus": "Online Status",
+      "onlineStatusDesc": "Accept orders from customers",
+      "operatingHours": "Operating Hours",
+      "openingHours": "Opening Hours",
+      "deliveryRadius": "Delivery Radius (km)",
+      "notifications": "Notifications",
+      "newOrders": "New Orders",
+      "lowStockAlerts": "Low Stock Alerts",
+      "prescriptions": "Prescriptions",
+      "margSync": "Software Sync"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Sales trends and performance insights",
+      "monthlyRevenue": "Monthly Revenue",
+      "monthlyRevenueDesc": "Revenue trend over the last 5 months",
+      "ordersByStatus": "Orders by Status",
+      "ordersByStatusDesc": "Current month breakdown",
+      "topProducts": "Top Products",
+      "topProductsDesc": "Best selling medicines this month",
+      "product": "Product",
+      "unitsSold": "Units Sold",
+      "share": "Share"
+    }
+  },
+  "stats": {
+    "totalOrders": "Total Orders",
+    "activeStores": "Active Stores",
+    "pendingPrescriptions": "Pending Prescriptions",
+    "revenue": "Revenue",
+    "todaysOrders": "Today's Orders",
+    "pendingRx": "Pending Rx",
+    "lowStock": "Low Stock",
+    "requiresReview": "Requires review",
+    "viewAlerts": "View alerts",
+    "totalRevenue": "Total Revenue",
+    "avgOrderValue": "Avg Order Value",
+    "repeatCustomers": "Repeat Customers"
+  },
+  "landing": {
+    "nav": {
+      "home": "Home",
+      "services": "Services",
+      "app": "Mobile App",
+      "features": "ERP & Fleet",
+      "howItWorks": "How It Works",
+      "faq": "FAQ",
+      "about": "About",
+      "contact": "Contact",
+      "portals": "Partner Portals",
+      "helpline": "24/7 Helpline"
+    },
+    "hero": {
+      "badge": "TOTAL HEALTH SOLUTIONS",
+      "tagline": "Your Complete Health Partner",
+      "title": "Comprehensive Healthcare Solutions in Your Pocket",
+      "subtitle": "Medicine home delivery, specialist doctor appointments, hospital admissions, 24/7 emergency ambulances, and at-home nursing care — all integrated into the Medi Health Mobile Application.",
+      "ctaApp": "Download Mobile App",
+      "ctaServices": "Explore 10 App Services",
+      "ctaPortals": "Pharmacy & Admin Portals",
+      "emergencyCall": "Emergency Helpline: +91 98000 00000",
+      "phonePreviewTitle": "Medi Health Mobile App",
+      "phonePreviewSubtitle": "All-in-One Healthcare on iOS & Android",
+      "stats": {
+        "services": "10 Core App Services",
+        "verified": "100% Verified Specialists",
+        "response": "24/7 Emergency Dispatch",
+        "partners": "500+ Connected Pharmacies"
+      }
+    },
+    "emergencyBar": {
+      "badge": "24/7 FAST ACTION TRIAGE",
+      "ambulance": {
+        "title": "Emergency Ambulance",
+        "eta": "Avg. ETA: 12-15 Mins",
+        "action": "Book Dispatch"
+      },
+      "medicine": {
+        "title": "Urgent Medicine Delivery",
+        "desc": "Marg ERP Synced Stores",
+        "action": "Order in 60m"
+      },
+      "hotline": {
+        "title": "Emergency Medical Helpline",
+        "number": "+91 98000 00000",
+        "action": "Call Hotline"
+      },
+      "hospitalBeds": {
+        "title": "ICU & Hospital Bed Finder",
+        "desc": "120+ Empaneled Hospitals",
+        "action": "Check Beds"
+      }
+    },
+    "trustMetrics": {
+      "patients": { "val": "50,000+", "label": "Happy Patients & Families" },
+      "pharmacies": { "val": "500+", "label": "Marg ERP Synced Pharmacies" },
+      "hospitals": { "val": "120+", "label": "Partner Hospitals & ICUs" },
+      "doctors": { "val": "250+", "label": "Verified Specialists" },
+      "labs": { "val": "50+", "label": "NABL Accredited Labs" },
+      "response": { "val": "14 Mins", "label": "Avg. Emergency Response" }
+    },
+    "services": {
+      "badge": "MOBILE APP SERVICES",
+      "title": "10 Healthcare Services Inside the Medi Health App",
+      "subtitle": "Everything you and your family need for complete health and emergency care, accessible directly from our mobile application.",
+      "infoNote": "All 10 services are easily booked and tracked in real-time within the Medi Health Mobile App.",
+      "getAppBtn": "Download App to Access",
+      "emergencyCall": "Call Emergency Hotline",
+      "appBadge": "Available in App",
+      "filters": {
+        "all": "All Services (10)",
+        "emergency": "Emergency & 24/7",
+        "consultation": "Doctors & Hospitals",
+        "homecare": "Diagnostics & Home Care",
+        "pharmacy": "For Pharmacies"
+      },
+      "searchPlaceholder": "Search medicine delivery, doctor, ambulance, blood test, etc...",
+      "items": {
+        "medicine": {
+          "title": "Medicine Home Delivery",
+          "tag": "Within 10 km Radius",
+          "desc": "Partner pharmacies across West Bengal sync live stock from Marg or any billing software. Orders route via Admin to the nearest pharmacy without exposing store names to buyers.",
+          "bullets": ["10 km radius stock detection", "Order Now request for unavailable meds", "Pharmacy-billed doorstep delivery"]
+        },
+        "doctor": {
+          "title": "Doctor Appointment",
+          "tag": "₹100 Booking Fee",
+          "desc": "Doctors login & submit degrees, certificates, photo, fees, and West Bengal practice locations. Nearest specialists appear first; Admin confirms chamber, hours & serial number.",
+          "bullets": ["Book Your Doctor & Doctor Login options", "Nearest West Bengal doctors listed first", "₹100 booking fee with serial confirmation"]
+        },
+        "hospital": {
+          "title": "Diagnostic Tests",
+          "tag": "Flat 20% Discount",
+          "desc": "Diagnostic centers, hospitals, and nursing homes integrate test rates directly from their software so patients can book MRI, CT, USG, X-Ray & Echo with a 20% discount.",
+          "bullets": ["Diagnostic centers, hospitals & nursing homes", "Direct software rate integration", "Flat 20% discount displayed to patients"]
+        },
+        "ambulance": {
+          "title": "Ambulance Booking",
+          "tag": "24/7 Emergency Service",
+          "desc": "Ambulance owners register with their license, phone number, and name. User requests immediately alert nearest providers and Admin dispatch.",
+          "bullets": ["Instant notification to nearest owners", "Verified West Bengal ambulance licenses", "24/7 Admin dispatch oversight"]
+        },
+        "bloodTest": {
+          "title": "Blood Test Booking",
+          "tag": "30% - 40% Discount",
+          "desc": "Upload your prescription and compare quotes from 4-5 pathological laboratories with 30%-40% off their software rates, plus next-day home sample collection.",
+          "bullets": ["Compare 4-5 labs from one prescription", "30% to 40% discount on lab software rates", "Next-day home blood sample collection"]
+        },
+        "physiotherapy": {
+          "title": "Physiotherapist Booking",
+          "tag": "Instant Auto-Profile",
+          "desc": "Physiotherapists create profiles automatically via Google Form. Patient bookings immediately notify the nearest available physiotherapist and the Admin dashboard.",
+          "bullets": ["Instant profile creation via form", "Notifies nearest available physiotherapist", "Real-time Admin dashboard alert"]
+        },
+        "pharmacy": {
+          "title": "Pharmacy & Partner Onboarding",
+          "tag": "Software API Sync",
+          "desc": "West Bengal pharmacies, labs, diagnostic centers, doctors, and care staff onboard via Google Forms or software APIs (Marg ERP & more).",
+          "bullets": ["Marg ERP & generic pharmacy API sync", "Google-Form onboarding for care providers", "Verified licensing and Admin control"]
+        },
+        "homeCare": {
+          "title": "Home Caretaker / Nurse Booking",
+          "tag": "GNM & B.Sc. Nursing",
+          "desc": "Nurses (GNM / B.Sc. Nursing) register with qualifications, service fees, photo, and address. Bookings send instant alerts to both the nurse and Admin dashboard.",
+          "bullets": ["GNM & B.Sc. Nursing qualified staff", "Instant alert to nurse & Admin dashboard", "Transparent service fees"]
+        },
+        "healthCheckup": {
+          "title": "Pharmacist Booking",
+          "tag": "Annual Contract • ₹2k-3k Advance",
+          "desc": "Registered pharmacists list annual fees (₹60,000-₹70,000/yr) via Google Form. Customers pay ₹2,000-₹3,000 advance to notify Admin for pharmacist placement.",
+          "bullets": ["Annual fee transparency (₹60k-₹70k/yr)", "₹2,000-₹3,000 advance booking", "Coordinated through Admin dashboard"]
+        },
+        "helpline": {
+          "title": "24/7 Helpline",
+          "tag": "Call for Immediate Support",
+          "desc": "Round-the-clock medical assistance, doctor guidance, hospital admission triage, and emergency ambulance coordination.",
+          "bullets": ["Dedicated medical care coordinators available 24/7", "Emergency triage, hospital admission, and bed guidance", "Direct phone hotline assistance"]
+        }
+      }
+    },
+    "flyerBanner": {
+      "badge": "Medi Health Mobile App",
+      "headline": "Easily Book Your Preferred Healthcare Service!",
+      "subHeadline": "Download the Medi Health App today for instant bookings, real-time ambulance tracking, and authentic medicine home deliveries!",
+      "phoneLabel": "Helpline Phone",
+      "phoneValue": "+91 98000 00000",
+      "websiteLabel": "Official Website",
+      "websiteValue": "www.medihealth.co.in",
+      "qrLabel": "Scan QR with Phone Camera",
+      "playStore": "Google Play",
+      "appStore": "App Store",
+      "getItOn": "Get it on",
+      "downloadOn": "Download on the",
+      "compatible": "iOS & Android Compatible"
+    },
+    "portals": {
+      "title": "Select a Portal to Begin",
+      "subtitle": "Access administrative capabilities or manage your pharmacy store dashboard."
+    },
+    "features": {
+      "title": "Advanced Infrastructure & B2B Integration",
+      "subtitle": "Behind the scenes, our enterprise technology powers pharmacies, warehouses, and delivery fleets",
+      "marg": {
+        "title": "Marg ERP Sync",
+        "desc": "Sync product catalog, stock counts, and price levels in real-time or schedules directly with your ERP software."
+      },
+      "rx": {
+        "title": "Prescription Oversight",
+        "desc": "Digitalized prescription verification pipeline with pharmacist compliance checks, history, and approval logs."
+      },
+      "delivery": {
+        "title": "Smart Logistics",
+        "desc": "Optimized delivery partner routing, real-time driver ETA, and automated status tracking from store to patient."
+      },
+      "analytics": {
+        "title": "Store Insights",
+        "desc": "Comprehensive visual dashboards for revenue, best-selling SKUs, stock levels, and store performance metrics."
+      }
+    },
+    "about": {
+      "title": "About MediHealth",
+      "subtitle": "Your complete healthcare partner across Bengal and beyond.",
+      "desc1": "MediHealth is a comprehensive healthcare platform built to provide seamless total health solutions: medicine doorstep delivery, doctor appointments, emergency ambulances, diagnostic testing, and home nursing care.",
+      "desc2": "By unifying hospitals, diagnostic labs, certified medical practitioners, and local retail pharmacies into a single connected platform, we ensure that every family receives fast, reliable, and affordable medical assistance whenever needed.",
+      "statStores": "Partner Pharmacies & Hospitals",
+      "statOrders": "Services & Orders Completed",
+      "statUptime": "Platform Uptime",
+      "learnMore": "Learn More About Our Mission"
+    },
+    "contact": {
+      "title": "Get in Touch",
+      "subtitle": "Have questions about our healthcare services, booking, or pharmacy onboarding? Contact our 24/7 support team.",
+      "name": "Your Name",
+      "email": "Email Address",
+      "message": "Message",
+      "send": "Send Message",
+      "sending": "Sending Message...",
+      "success": "Your message has been sent successfully! We will get back to you soon.",
+      "error": "Failed to send message. Please try again.",
+      "phone": "Phone Helpline",
+      "address": "Headquarters",
+      "emailSupport": "Email Support",
+      "visitSupport": "Visit Support Center",
+      "sentSuccess": "Message Sent!",
+      "formError": "Verification Error"
+    },
+    "app": {
+      "nav": "Mobile App",
+      "title": "One Unified App for the Entire Ecosystem",
+      "subtitle": "Download the Medi Health mobile app. Easily order medicines, book doctors, schedule blood tests, or request emergency ambulances on iOS and Android.",
+      "qrLabel": "Scan to download",
+      "playStore": "Google Play",
+      "appStore": "App Store",
+      "features": {
+        "title": "Key App Capabilities",
+        "customer": {
+          "label": "For Patients & Families",
+          "title": "Book Services & Track Delivery",
+          "desc": "Upload prescriptions via camera, book doctor visits, request home sample collection, and trace your ambulance or delivery rider live on GPS."
+        },
+        "delivery": {
+          "label": "For Drivers & Riders",
+          "title": "Smart Routing & Rapid Dispatch",
+          "desc": "Receive instant emergency ambulance notifications, optimal turn-by-turn routing maps, and rapid medicine delivery orders."
+        }
+      },
+      "preview": {
+        "badge": "v2.4 App",
+        "customer": {
+          "item1Title": "10 Healthcare Services",
+          "item1Desc": "Medicine, Doctor, Ambulance, Diagnostics, Home Care",
+          "item2Title": "Digital Prescription Vault",
+          "item2Desc": "Instant pharmacist review and compliance record",
+          "item3Title": "Live GPS Tracking",
+          "item3Desc": "Real-time driver location and arrival estimate"
+        },
+        "delivery": {
+          "item1Title": "Optimized Dispatch Queue",
+          "item1Desc": "Receive nearest delivery or ambulance emergency requests",
+          "item2Title": "Turn-by-Turn Map Routing",
+          "item2Desc": "Live shortest-path hospital and patient navigation",
+          "item3Title": "Transparent Earnings",
+          "item3Desc": "Instant payouts and delivery trip history"
+        }
+      }
+    },
+    "howItWorks": {
+      "title": "How Medi Health Works",
+      "subtitle": "Access complete healthcare solutions in three simple steps",
+      "step1": {
+        "title": "1. Select Your Service",
+        "desc": "Choose medicine delivery, doctor appointment, ambulance, home test, or any of our 10 total health solutions."
+      },
+      "step2": {
+        "title": "2. Instant Confirmation",
+        "desc": "Our care coordination team verifies prescriptions, confirms doctor slots, or dispatches the nearest ambulance immediately."
+      },
+      "step3": {
+        "title": "3. Doorstep Care & Digital Records",
+        "desc": "Receive authentic medicines, at-home lab collection, or consultation, with digital health records stored safely on your app."
+      }
+    },
+    "specialties": {
+      "badge": "VERIFIED SPECIALIST DOCTORS",
+      "title": "Consult Top Specialists Across 25+ Departments",
+      "subtitle": "Book video consultations or chamber clinic visits with verified specialist doctors through the Medi Health Mobile App.",
+      "viewAll": "Explore All Specialties in App",
+      "chamberVideo": "Chamber & Video Consultations",
+      "items": {
+        "cardio": {
+          "title": "Cardiology",
+          "desc": "Heart checkup, chest pain, hypertension, and ECG evaluation.",
+          "doctors": "35+ Specialists"
+        },
+        "pediatrics": {
+          "title": "Pediatrics",
+          "desc": "Child illness, newborn vaccinations, nutrition, and growth.",
+          "doctors": "40+ Specialists"
+        },
+        "ortho": {
+          "title": "Orthopedics",
+          "desc": "Joint pain, fracture care, arthritis, and spine health.",
+          "doctors": "28+ Specialists"
+        },
+        "gyne": {
+          "title": "Gynecology",
+          "desc": "Maternity care, pregnancy wellness, and women's health.",
+          "doctors": "32+ Specialists"
+        },
+        "neuro": {
+          "title": "Neurology",
+          "desc": "Migraine, stroke rehabilitation, nerve pain, and seizures.",
+          "doctors": "20+ Specialists"
+        },
+        "derma": {
+          "title": "Dermatology",
+          "desc": "Skin allergies, eczema, acne care, and hair health.",
+          "doctors": "25+ Specialists"
+        },
+        "diabete": {
+          "title": "Diabetology",
+          "desc": "Blood sugar regulation, HbA1c control, and diet plans.",
+          "doctors": "30+ Specialists"
+        },
+        "general": {
+          "title": "General Medicine",
+          "desc": "Fever, infectious diseases, routine cough, and diagnostics.",
+          "doctors": "50+ Specialists"
+        },
+        "pulmo": {
+          "title": "Pulmonology",
+          "desc": "Asthma, COPD, chronic respiratory allergies, bronchitis, and lung care.",
+          "doctors": "22+ Specialists"
+        },
+        "nephro": {
+          "title": "Nephrology",
+          "desc": "Kidney health, dialysis care, chronic kidney disease, and renal wellness.",
+          "doctors": "18+ Specialists"
+        },
+        "uro": {
+          "title": "Urology",
+          "desc": "Urinary tract infections, kidney stones, prostate care, and bladder health.",
+          "doctors": "20+ Specialists"
+        },
+        "ophthal": {
+          "title": "Ophthalmology",
+          "desc": "Comprehensive eye exams, vision correction, cataract, and glaucoma care.",
+          "doctors": "24+ Specialists"
+        },
+        "dental": {
+          "title": "Dentistry",
+          "desc": "Dental checkups, root canal, teeth scaling, orthodontic braces, and oral care.",
+          "doctors": "30+ Specialists"
+        },
+        "onco": {
+          "title": "Oncology",
+          "desc": "Cancer screening, chemotherapy guidance, tumor management, and specialized care.",
+          "doctors": "16+ Specialists"
+        },
+        "psycho": {
+          "title": "Psychiatry & Psychology",
+          "desc": "Mental wellness, stress management, anxiety, depression, and counseling.",
+          "doctors": "22+ Specialists"
+        },
+        "gastro": {
+          "title": "Gastroenterology",
+          "desc": "Digestive disorders, acid reflux, liver health, endoscopy, and stomach care.",
+          "doctors": "26+ Specialists"
+        }
+      }
+    },
+    "healthPackages": {
+      "badge": "PREVENTIVE HEALTHCARE",
+      "title": "Comprehensive Preventive Health Packages",
+      "subtitle": "Safe, hygienic doorstep sample collection by certified phlebotomists with digital verified reports delivered on the Medi Health App.",
+      "nablCertified": "NABL Accredited Diagnostic Partner Labs",
+      "freeCollection": "Free Home Sample Collection Included",
+      "fastReports": "Verified Digital Reports in 12-24 Hours",
+      "bookPackage": "Book via Mobile App",
+      "items": {
+        "fullBody": {
+          "title": "Full Body Wellness Screening",
+          "testsCount": "65 Parameters",
+          "tag": "Most Popular",
+          "desc": "Complete assessment of liver, kidney, lipid, complete blood count (CBC), thyroid, blood glucose, and vitamin levels.",
+          "highlights": ["Liver & Kidney Function", "Complete Lipid Profile", "HbA1c & Fasting Glucose", "Doctor Report Review"]
+        },
+        "senior": {
+          "title": "Senior Citizen Complete Care",
+          "testsCount": "58 Parameters",
+          "tag": "Elderly Care",
+          "desc": "Specialized health screening package focused on heart markers, bone mineral density, kidney filtration, and arthritis markers.",
+          "highlights": ["Cardiac Risk Markers", "Calcium & Vitamin D3", "Serum Creatinine & GFR", "Uric Acid & Joint Check"]
+        },
+        "diabetes": {
+          "title": "Diabetes & Cardiac Care Profile",
+          "testsCount": "42 Parameters",
+          "tag": "Chronic Care",
+          "desc": "Targeted panel designed to monitor glycemic control, cardiovascular inflammation, and microalbumin kidney health.",
+          "highlights": ["HbA1c Glycated Hemoglobin", "Fasting & Post-Prandial Sugar", "High Sensitivity Lipid", "Microalbuminuria"]
+        },
+        "women": {
+          "title": "Women's Wellness & Hormone Panel",
+          "testsCount": "50 Parameters",
+          "tag": "Women's Health",
+          "desc": "Formulated for hormonal balance, thyroid irregularities, iron-deficiency anemia screening, and vital calcium levels.",
+          "highlights": ["Thyroid Profile (T3, T4, TSH)", "Iron Deficiency & Ferritin", "Vitamin B12 & D3", "Hormonal Balance Screening"]
+        }
+      }
+    },
+    "whyChooseUs": {
+      "badge": "WHY MEDIHEALTH",
+      "title": "A Smarter, Connected Healthcare Ecosystem",
+      "subtitle": "Traditional healthcare is fragmented, slow, and uncertain. MediHealth connects everything into one synchronized network.",
+      "features": {
+        "sync": {
+          "title": "Direct Marg ERP Inventory Sync",
+          "desc": "No fake stock. Your medicines are fulfilled directly from verified retail pharmacies with automated real-time Marg ERP stock synchronization."
+        },
+        "rapid": {
+          "title": "Rapid 24/7 Emergency Dispatch",
+          "desc": "Real-time GPS dispatch for ICU, Oxygen, and BLS ambulances with zero delay. Average urban emergency response under 15 minutes."
+        },
+        "verified": {
+          "title": "100% Vetted Doctors & Caretakers",
+          "desc": "Every physician, phlebotomist, and bedside nurse is credential-checked and background verified for family safety."
+        },
+        "vault": {
+          "title": "Single Digital Health Vault",
+          "desc": "Prescriptions, lab reports, doctor appointment notes, and ambulance receipts stored safely and securely in your Medi Health Mobile App."
+        }
+      }
+    },
+    "testimonials": {
+      "badge": "REAL PATIENT STORIES",
+      "title": "Trusted by Thousands of Patients & Families",
+      "subtitle": "Read firsthand experiences from patients who rely on Medi Health for emergency care, daily medicines, and diagnostic tests.",
+      "verifiedPatient": "Verified Patient",
+      "items": [
+        {
+          "name": "Siddhartha Roy",
+          "location": "Kolkata",
+          "service": "24/7 Ambulance Booking",
+          "quote": "When my father suffered sudden respiratory distress at 2 AM, the Medi Health app dispatched an Oxygen-equipped ambulance in under 14 minutes. The live GPS tracking kept our family calm during an intense emergency. True lifesavers!"
+        },
+        {
+          "name": "Dr. Meenakshi Sharma",
+          "location": "Durgapur",
+          "service": "Medicine Home Delivery",
+          "quote": "Finding specialized chronic cardiac medicines used to take visits to multiple pharmacies. With Medi Health's Marg ERP pharmacy network, the authentic medicines arrived at our home within 90 minutes. Unmatched convenience."
+        },
+        {
+          "name": "Amitava Sen",
+          "location": "Howrah",
+          "service": "Home Care Taker & Nursing",
+          "quote": "Following my mother's knee-replacement surgery, Medi Health provided a certified female caretaker for 24-hour bedside recovery. Professional, polite, and thoroughly trained. We could not have managed without them."
+        },
+        {
+          "name": "Pooja Mukherjee",
+          "location": "Siliguri",
+          "service": "Blood Test & Home Collection",
+          "quote": "The phlebotomist arrived punctually at 7:30 AM with sealed sterile single-use kits. The sample collection was painless, and certified NABL lab reports were uploaded to our Medi Health app by that evening."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "subtitle": "Find quick answers to common questions about our total healthcare services, bookings, Marg ERP sync, and emergency support.",
+      "categories": {
+        "all": "All Questions",
+        "services": "10 App Services",
+        "pharmacy": "Pharmacies & Marg ERP",
+        "emergency": "Emergency & 24/7"
+      },
+      "q1": "How fast is Medicine Home Delivery?",
+      "a1": "Orders are processed through our partner pharmacies synchronized with Marg ERP. In urban areas, urgent medicines are delivered within 60-120 minutes with cold chain safety.",
+      "q2": "How does 24/7 Ambulance Booking work?",
+      "a2": "When you book an ambulance or call our emergency helpline (+91 98000 00000), our dispatch system immediately locates the nearest available ICU/BLS/Oxygen ambulance and tracks its route live to your location.",
+      "q3": "How do I book blood tests with home sample collection?",
+      "a3": "Select 'Blood Test Booking', pick your required tests or health package, and choose a preferred time slot. A certified phlebotomist visits your doorstep with sterile collection kits.",
+      "q4": "How can retail pharmacies register on Medi Health?",
+      "a4": "Click 'Pharmacy Registration' or enter the Merchant Portal to submit your drug license and GST. Our integration team will connect your Marg ERP for automated inventory sync.",
+      "q5": "Are the medicines 100% genuine and compliant?",
+      "a5": "Yes. Every order is dispensed by licensed retail pharmacies adhering strictly to CDSCO regulations. Medicines are verified batch-by-batch through Marg ERP and transported with temperature integrity.",
+      "q6": "Can I consult specialist doctors through video call?",
+      "a6": "Yes! The Medi Health mobile app allows you to schedule online HD video consultations or book in-person chamber clinic appointments with certified specialist physicians across 25+ departments.",
+      "q7": "How are bedside caretakers and home nurses verified?",
+      "a7": "All caretakers and nursing staff undergo rigorous credential verification, background police checks, and training assessments before joining our home healthcare network.",
+      "q8": "Where are my medical reports and prescriptions stored?",
+      "a8": "All digital prescriptions, lab test reports, appointment history, and invoices are securely encrypted and accessible 24/7 in your personal Medi Health mobile app vault."
+    },
+    "ctaBanner": {
+      "title": "Ready to Experience Total Health Solutions?",
+      "subtitle": "Join thousands of satisfied patients, families, and partner pharmacies who trust Medi Health for their everyday healthcare needs.",
+      "ctaRegister": "Register Your Pharmacy",
+      "ctaContact": "Contact 24/7 Support"
+    },
+    "footer": {
+      "allRights": "All rights reserved.",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service"
+    }
+  },
+  "login": {
+    "title": "Welcome Back",
+    "subtitle": "Sign in to access your dashboard and manage operations.",
+    "roleSelect": "Choose your portal role",
+    "emailLabel": "Email Address",
+    "passwordLabel": "Password",
+    "submit": "Sign In",
+    "submitting": "Signing in...",
+    "demoAdmin": "Autofill Demo Admin",
+    "demoMerchant": "Autofill Demo Merchant",
+    "noAccount": "New store owner?",
+    "registerLink": "Register your pharmacy",
+    "errorInvalid": "Please fill out all fields correctly.",
+    "errorWrong": "Invalid credentials. Try using the demo autofills."
+  },
+  "register": {
+    "title": "Pharmacy Onboarding",
+    "subtitle": "Onboard your store to start receiving digital prescriptions and customer orders.",
+    "ownerHeader": "Owner Details",
+    "pharmacyHeader": "Pharmacy Store Details",
+    "nameLabel": "Owner's Full Name",
+    "emailLabel": "Email Address",
+    "phoneLabel": "Phone Number",
+    "passwordLabel": "Password",
+    "storeNameLabel": "Pharmacy / Store Name",
+    "addressLabel": "Store Location Address",
+    "licenseLabel": "Drug License Number",
+    "gstLabel": "GST Number",
+    "submit": "Submit Onboarding Form",
+    "submitting": "Submitting Form...",
+    "hasAccount": "Already registered?",
+    "loginLink": "Sign in here",
+    "errorInvalid": "Please fill in all details correctly.",
+    "successTitle": "Registration Submitted!",
+    "successDesc": "Your drug license and onboarding files are under review. Our Super Admin team will check your credentials. You will receive an email verification within 24 hours.",
+    "successCta": "Go to Login"
+  },
+  "forgotPassword": {
+    "title": "Forgot Password?",
+    "subtitle": "No worries! Enter your registered email address and we will send you a reset link.",
+    "emailLabel": "Email Address",
+    "submit": "Send Reset Link",
+    "submitting": "Sending...",
+    "backToLogin": "Back to Login",
+    "successToast": "Password reset link sent to your email!"
+  },
+  "resetPassword": {
+    "title": "Reset Password",
+    "subtitle": "Set a new secure password for your account access.",
+    "newPasswordLabel": "New Password",
+    "confirmPasswordLabel": "Confirm Password",
+    "submit": "Update Password",
+    "submitting": "Updating...",
+    "successToast": "Password updated successfully! Redirecting to login...",
+    "matchError": "Passwords must match"
+  }
+}

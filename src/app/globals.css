@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f9fafb;
+  --foreground: #111827;
+  --card: #ffffff;
+  --surface: #f3f4f6;
+  --surface-hover: #e5e7eb;
+  --border: #e5e7eb;
+  --muted: #6b7280;
+  --primary: #0f766e;
+  --primary-dark: #0d5c56;
+  --primary-light: #ccfbf1;
+  --primary-subtle: #f0fdfa;
+  --merchant-sidebar: #003d29;
+  --merchant-sidebar-hover: #004d33;
+  --merchant-accent: #008542;
+  --success: #059669;
+  --warning: #ea580c;
+  --danger: #dc2626;
+  --info: #2563eb;
+  --purple: #7c3aed;
+  --warning-subtle: #fff7ed;
+  --danger-subtle: #fef2f2;
+  --info-subtle: #eff6ff;
+  --rx-paper: #faf6ef;
+  --shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b1120;
+  --foreground: #f1f5f9;
+  --card: #1e293b;
+  --surface: #334155;
+  --surface-hover: #3f4f63;
+  --border: #334155;
+  --muted: #94a3b8;
+  --primary: #2dd4bf;
+  --primary-dark: #14b8a6;
+  --primary-light: #134e4a;
+  --primary-subtle: #0f2f2c;
+  --merchant-sidebar: #001f14;
+  --merchant-sidebar-hover: #003d29;
+  --merchant-accent: #00a651;
+  --success: #34d399;
+  --warning: #fb923c;
+  --danger: #f87171;
+  --info: #60a5fa;
+  --purple: #c4b5fd;
+  --warning-subtle: #2a1f14;
+  --danger-subtle: #2a1414;
+  --info-subtle: #142032;
+  --rx-paper: #1e293b;
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.35);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-light: var(--primary-light);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-merchant-sidebar: var(--merchant-sidebar);
+  --color-merchant-sidebar-hover: var(--merchant-sidebar-hover);
+  --color-merchant-accent: var(--merchant-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-purple: var(--purple);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-info-subtle: var(--info-subtle);
+  --color-rx-paper: var(--rx-paper);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  table {
+    color: var(--foreground);
+  }
+
+  input,
+  select,
+  textarea {
+    color: var(--foreground);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
