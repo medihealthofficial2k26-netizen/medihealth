@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Mail, Check, Phone, ShieldCheck, MapPin, Database, Camera, Navigation, Landmark, Zap, Layout } from "lucide-react";
-import { Button, PreferenceControls } from "@/components/common";
+import { ArrowLeft, Mail, Check, Phone, ShieldCheck, MapPin, Database, Camera, Navigation, Landmark, Zap, Layout, Download } from "lucide-react";
+import { Button, PreferenceControls, ApkQrCode, APK_DOWNLOAD_PATH } from "@/components/common";
 import { useTranslation } from "@/hooks/use-translation";
 
 export default function MobileAppPage() {
@@ -237,11 +237,24 @@ export default function MobileAppPage() {
             </p>
             
             {/* Badges */}
-            <div className="flex gap-4 pt-2">
-              <a href="#play" className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 hover:bg-surface-hover transition-colors">
+            <div className="flex flex-wrap gap-3 pt-2">
+              <a
+                href={APK_DOWNLOAD_PATH}
+                download="MediHealth.apk"
+                className="inline-flex items-center gap-2.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/20 hover:opacity-95 transition-opacity"
+              >
+                <Download className="h-4 w-4" />
+                <span>Download Android APK (51.3 MB)</span>
+              </a>
+
+              <a
+                href={APK_DOWNLOAD_PATH}
+                download="MediHealth.apk"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 hover:bg-surface-hover transition-colors"
+              >
                 <span className="text-lg">🤖</span>
                 <div className="text-left text-xs">
-                  <p className="text-[9px] text-muted uppercase">Get it on</p>
+                  <p className="text-[9px] text-muted uppercase">Direct APK</p>
                   <p className="font-bold -mt-0.5">{t("landing.app.playStore")}</p>
                 </div>
               </a>
@@ -256,21 +269,20 @@ export default function MobileAppPage() {
             </div>
           </div>
 
-          {/* Large Simulated QR code */}
+          {/* Real Scannable QR Code for APK Download */}
           <div className="flex items-center gap-4 border border-border bg-surface/50 p-4 rounded-2xl shadow-inner">
-            <div className="h-20 w-20 border border-border bg-card p-1.5 rounded-xl shrink-0 flex flex-wrap gap-0.5 justify-center items-center">
-              {Array.from({ length: 16 }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`h-4.5 w-4.5 rounded-[2px] ${
-                    (i + i * 3) % 4 === 0 || i === 0 || i === 15 || i === 3 || i === 12 ? "bg-foreground" : "bg-transparent"
-                  }`}
-                />
-              ))}
-            </div>
+            <ApkQrCode size={96} className="shrink-0" />
             <div>
               <p className="text-sm font-bold text-foreground">{t("landing.app.qrLabel")}</p>
-              <p className="text-xs text-muted mt-0.5">Compatible with iOS 15.0+ and Android 9.0+</p>
+              <p className="text-xs text-muted mt-0.5">Scan with phone camera to download MediHealth.apk</p>
+              <a
+                href={APK_DOWNLOAD_PATH}
+                download="MediHealth.apk"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline mt-1"
+              >
+                <Download className="h-3 w-3" />
+                <span>Or tap here to download APK</span>
+              </a>
             </div>
           </div>
         </div>

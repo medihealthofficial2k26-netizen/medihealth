@@ -15,3 +15,4 @@ export { BarChart, DonutChart, AreaLineChart, StatusBarChart } from "./charts";
 export { PreferenceControls } from "./preference-controls";
 export { ThemeToggle } from "./theme-toggle";
 export { LanguageSwitcher } from "./language-switcher";
+export { ApkQrCode, APK_DOWNLOAD_PATH } from "./apk-qr-code";

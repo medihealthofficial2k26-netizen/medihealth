@@ -50,7 +50,7 @@ import {
   Brain,
   Flame,
 } from "lucide-react";
-import { Button, PreferenceControls, Input } from "@/components/common";
+import { Button, PreferenceControls, Input, ApkQrCode, APK_DOWNLOAD_PATH } from "@/components/common";
 import { useTranslation } from "@/hooks/use-translation";
 import { healthcareService } from "@/services/healthcare.service";
 
@@ -1244,10 +1244,20 @@ export default function HomePage() {
                 {t("landing.flyerBanner.subHeadline")}
               </p>
 
-              {/* App Store & Google Play Badges */}
-              <div className="mt-6 flex flex-wrap items-center gap-4">
+              {/* Direct APK Download & App Store Badges */}
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
-                  href="#download"
+                  href={APK_DOWNLOAD_PATH}
+                  download="MediHealth.apk"
+                  className="inline-flex items-center gap-2.5 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-md shadow-primary/20 hover:opacity-95 transition-opacity cursor-pointer"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download Android APK (51.3 MB)</span>
+                </a>
+
+                <a
+                  href={APK_DOWNLOAD_PATH}
+                  download="MediHealth.apk"
                   className="inline-flex items-center gap-3 rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-2 text-foreground transition-colors cursor-pointer"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg">
@@ -1255,12 +1265,12 @@ export default function HomePage() {
                   </svg>
                   <div className="text-left">
                     <p className="text-[9px] uppercase tracking-wide text-muted">{t("landing.flyerBanner.getItOn")}</p>
-                    <p className="text-xs font-bold -mt-0.5">{t("landing.flyerBanner.playStore")}</p>
+                    <p className="text-xs font-bold -mt-0.5">{t("landing.flyerBanner.playStore")} (APK)</p>
                   </div>
                 </a>
 
                 <a
-                  href="#download"
+                  href="/app"
                   className="inline-flex items-center gap-3 rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-2 text-foreground transition-colors cursor-pointer"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg">
@@ -1292,20 +1302,19 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Side: QR Code Card */}
+            {/* Right Side: Scannable QR Code Card */}
             <div className="flex flex-col items-center justify-center lg:col-span-4 rounded-2xl bg-surface border border-border p-6 text-center">
-              <div className="h-28 w-28 bg-card border border-border p-2 rounded-xl shadow-xs flex flex-wrap gap-1 justify-center items-center">
-                {Array.from({ length: 16 }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={`h-4.5 w-4.5 rounded-[2px] ${
-                      (i + i * 3) % 4 === 0 || i === 0 || i === 3 || i === 12 || i === 15 ? "bg-foreground" : "bg-primary/30"
-                    }`}
-                  />
-                ))}
-              </div>
+              <ApkQrCode size={120} />
               <p className="text-xs font-semibold text-foreground mt-3">{t("landing.flyerBanner.qrLabel")}</p>
-              <p className="text-[10px] text-muted">{t("landing.flyerBanner.compatible")}</p>
+              <a
+                href={APK_DOWNLOAD_PATH}
+                download="MediHealth.apk"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline mt-1"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Direct APK Download</span>
+              </a>
+              <p className="text-[10px] text-muted mt-1">{t("landing.flyerBanner.compatible")}</p>
             </div>
 
           </div>
