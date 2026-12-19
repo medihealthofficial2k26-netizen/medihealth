@@ -52,17 +52,33 @@ const TABS = [
   { label: "Out of Stock", value: "out_of_stock" },
 ];
 
+const MEDICINE_CATEGORIES = [
+  "General Medicine (Schedule- G, C & C1, K)",
+  "Schedule H / H1",
+  "Schedule X",
+] as const;
+
+const calcSalePriceFromDiscount = (mrp: number, discountPercent: number) => {
+  const clamped = Math.min(100, Math.max(0, discountPercent));
+  return Number((mrp * (1 - clamped / 100)).toFixed(2));
+};
+
+const calcDiscountPercentFromPrices = (mrp: number, salePrice: number) => {
+  if (!mrp || mrp <= 0 || salePrice >= mrp) return 0;
+  return Number((((mrp - salePrice) / mrp) * 100).toFixed(2));
+};
+
 const INITIAL_ITEM_FORM = {
   name: "",
-  category: "General Medicine",
+  category: "",
   brandName: "",
   compositionName: "",
   form: "Tablet",
   packingSize: "10 Tablets",
   sku: "",
-  quantity: "50",
+  quantity: "",
   mrp: "",
-  salePrice: "",
+  discountPercent: "",
   rackLocation: "",
   batchNumber: "",
   expiryDate: "",
@@ -114,17 +130,22 @@ export function MerchantInventoryPage() {
 
   const openEditModal = (item: InventoryItem) => {
     setEditingId(item.id);
+    const itemMrp = Number(item.mrp ?? item.price ?? 0);
+    const itemSale = Number(item.price ?? itemMrp);
+    const itemDiscount = calcDiscountPercentFromPrices(itemMrp, itemSale);
     setForm({
       name: item.name || "",
-      category: item.category || "General Medicine",
+      category: MEDICINE_CATEGORIES.includes(item.category as (typeof MEDICINE_CATEGORIES)[number])
+        ? item.category
+        : "",
       brandName: item.brandName || item.manufacturer || "",
       compositionName: item.compositionName || "",
       form: item.form || "Tablet",
       packingSize: item.packingSize || "10 Tablets",
       sku: item.sku || "",
       quantity: String(item.quantity ?? 0),
-      mrp: String(item.mrp ?? item.price ?? ""),
-      salePrice: String(item.price ?? ""),
+      mrp: itemMrp > 0 ? String(itemMrp) : "",
+      discountPercent: itemDiscount > 0 ? String(itemDiscount) : "",
       rackLocation: item.rackLocation || "",
       batchNumber: "",
       expiryDate: item.expiryDate && item.expiryDate !== "—" ? item.expiryDate : "",
@@ -173,17 +194,30 @@ export function MerchantInventoryPage() {
       toast.error("Medicine / Item name is required");
       return;
     }
-    const mrpVal = Number(form.mrp || form.salePrice || 0);
-    const salePriceVal = Number(form.salePrice || form.mrp || 0);
+    if (!form.category.trim()) {
+      toast.error("Medicine category is required");
+      return;
+    }
+    const mrpVal = Number(form.mrp || 0);
+    if (!Number.isFinite(mrpVal) || mrpVal <= 0) {
+      toast.error("Enter a valid MRP greater than 0");
+      return;
+    }
+    const discountVal = form.discountPercent.trim() === "" ? 0 : Number(form.discountPercent);
+    if (!Number.isFinite(discountVal) || discountVal < 0 || discountVal > 100) {
+      toast.error("Discount must be between 0% and 100%");
+      return;
+    }
+    const salePriceVal = calcSalePriceFromDiscount(mrpVal, discountVal);
     const payload = {
       name: form.name.trim(),
-      category: form.category.trim() || undefined,
+      category: form.category.trim(),
       brandName: form.brandName.trim() || undefined,
       compositionName: form.compositionName.trim() || undefined,
       form: form.form,
       packingSize: form.packingSize.trim() || "1 Strip / Unit",
       sku: form.sku.trim() || undefined,
-      quantity: Math.max(0, Number(form.quantity || 0)),
+      quantity: Math.max(0, Math.round(Number(form.quantity || 0))),
       mrp: mrpVal,
       salePrice: salePriceVal,
       rackLocation: form.rackLocation.trim() || undefined,
@@ -397,7 +431,19 @@ export function MerchantInventoryPage() {
                     <td className="px-4 py-4 font-mono text-xs text-muted">{item.sku}</td>
                     <td className="px-4 py-4 text-muted">{item.category}</td>
                     <td className="px-4 py-4 font-semibold text-foreground">{item.quantity}</td>
-                    <td className="px-4 py-4 font-medium">{formatCurrency(item.price, "INR")}</td>
+                    <td className="px-4 py-4">
+                      <div className="flex flex-wrap items-baseline gap-1.5">
+                        <span className="font-semibold text-foreground">{formatCurrency(item.price, "INR")}</span>
+                        {item.mrp !== undefined && item.mrp > item.price && (
+                          <>
+                            <span className="text-xs text-muted line-through">{formatCurrency(item.mrp, "INR")}</span>
+                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                              {Math.round(((item.mrp - item.price) / item.mrp) * 100)}% off
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </td>
                     <td className="px-4 py-4 text-xs text-muted">{item.expiryDate}</td>
                     <td className="px-4 py-4"><StatusBadge status={item.status} /></td>
                     <td className="px-4 py-4">
@@ -515,25 +561,20 @@ export function MerchantInventoryPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-muted">Category (Therapeutic Class)</label>
-                  <Input
-                    list="merchant-medicine-categories"
-                    placeholder="e.g. Pain & Fever, Antibiotics..."
+                  <label className="mb-1 block text-xs font-semibold text-muted">Category (Therapeutic Class) *</label>
+                  <select
+                    required
+                    className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground"
                     value={form.category}
                     onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  />
-                  <datalist id="merchant-medicine-categories">
-                    <option value="Pain & Fever" />
-                    <option value="Antibiotics" />
-                    <option value="Cardiac Care" />
-                    <option value="Digestive Care" />
-                    <option value="Allergy & Respiratory" />
-                    <option value="Diabetes Care" />
-                    <option value="Vitamins & Supplements" />
-                    <option value="Dermatology" />
-                    <option value="Eye & Ear Care" />
-                    <option value="General Medicine" />
-                  </datalist>
+                  >
+                    <option value="">Select Category...</option>
+                    {MEDICINE_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-muted">Dosage Form</label>
@@ -585,37 +626,69 @@ export function MerchantInventoryPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-muted">Stock Quantity *</label>
-                  <Input
-                    required
-                    type="number"
-                    min={0}
-                    value={form.quantity}
-                    onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))}
-                  />
-                </div>
-                <div>
                   <label className="mb-1 block text-xs font-semibold text-muted">MRP (₹) *</label>
                   <Input
                     required
                     type="number"
                     step="0.01"
                     min={0}
-                    placeholder="e.g. 35.00"
+                    placeholder="e.g. 100.00"
                     value={form.mrp}
                     onChange={(e) => setForm((f) => ({ ...f, mrp: e.target.value }))}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-muted">Sale Price (₹)</label>
+                  <label className="mb-1 block text-xs font-semibold text-muted">Discount (%)</label>
                   <Input
                     type="number"
                     step="0.01"
                     min={0}
-                    placeholder="Defaults to MRP"
-                    value={form.salePrice}
-                    onChange={(e) => setForm((f) => ({ ...f, salePrice: e.target.value }))}
+                    max={100}
+                    placeholder="e.g. 20 (Optional)"
+                    value={form.discountPercent}
+                    onChange={(e) => setForm((f) => ({ ...f, discountPercent: e.target.value }))}
                   />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-muted">Stock Quantity (Optional)</label>
+                  <Input
+                    type="number"
+                    min={0}
+                    placeholder="Defaults to 0"
+                    value={form.quantity}
+                    onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-muted">Customer Price Preview</label>
+                  {(() => {
+                    const mrpNum = Number(form.mrp);
+                    const rawDiscount = form.discountPercent.trim() === "" ? 0 : Number(form.discountPercent);
+                    const validMrp = Number.isFinite(mrpNum) && mrpNum > 0;
+                    const validDiscount = Number.isFinite(rawDiscount) && rawDiscount >= 0 && rawDiscount <= 100;
+                    if (!validMrp) {
+                      return (
+                        <div className="flex h-10 items-center rounded-xl border border-border bg-surface/60 px-3 text-xs text-muted">
+                          Enter MRP to preview discounted price
+                        </div>
+                      );
+                    }
+                    const effectiveDiscount = validDiscount ? rawDiscount : 0;
+                    const finalPrice = calcSalePriceFromDiscount(mrpNum, effectiveDiscount);
+                    return (
+                      <div className="flex h-10 items-center gap-2 rounded-xl border border-border bg-surface/60 px-3 text-sm">
+                        <span className="font-bold text-foreground">{formatCurrency(finalPrice, "INR")}</span>
+                        {effectiveDiscount > 0 && (
+                          <>
+                            <span className="text-xs text-muted line-through">{formatCurrency(mrpNum, "INR")}</span>
+                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                              {effectiveDiscount}% off
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="sm:col-span-2">
