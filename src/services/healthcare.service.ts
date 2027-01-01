@@ -140,6 +140,54 @@ export const healthcareService = {
     return data;
   },
 
+  async updateDoctorProfile(id: string, payload: any) {
+    const { data } = await httpClient.put(`/doctors/profile/${id}`, payload);
+    return data;
+  },
+
+  async registerClinic(payload: any) {
+    const { data } = await httpClient.post('/clinics/register', payload);
+    return data;
+  },
+
+  async loginClinic(payload: { licenseNumber?: string; phone?: string; password?: string }) {
+    const { data } = await httpClient.post('/clinics/login', payload);
+    return data;
+  },
+
+  async getClinicById(id: string) {
+    const { data } = await httpClient.get(`/clinics/${id}`);
+    return data;
+  },
+
+  async tagDoctorToClinic(
+    clinicId: string,
+    payload: {
+      doctorId: string;
+      consultationFee: number;
+      sittingDays: string;
+      sittingDate?: string;
+      sittingTime: string;
+    },
+  ) {
+    const { data } = await httpClient.post(`/clinics/${clinicId}/doctors`, payload);
+    return data;
+  },
+
+  async untagDoctorFromClinic(clinicId: string, tagId: string) {
+    const { data } = await httpClient.delete(`/clinics/${clinicId}/doctors/${tagId}`);
+    return data;
+  },
+
+  async sendClinicAppointmentSerial(
+    clinicId: string,
+    appointmentId: string,
+    payload: { serialNumber: string; confirmedHours?: string; confirmedChamber?: string },
+  ) {
+    const { data } = await httpClient.put(`/clinics/${clinicId}/appointments/${appointmentId}/serial`, payload);
+    return data;
+  },
+
   async registerPartnerPharmacy(payload: any) {
     const { data } = await httpClient.post('/stores/partner-register', payload);
     return data;
@@ -162,8 +210,23 @@ export const healthcareService = {
     return data;
   },
 
+  async loginLab(payload: { licenseNumber?: string; phone?: string; password?: string }) {
+    const { data } = await httpClient.post('/labs/login', payload);
+    return data;
+  },
+
+  async getLabDashboard(labId: string) {
+    const { data } = await httpClient.get(`/labs/${labId}/dashboard`);
+    return data;
+  },
+
   async syncLabRates(labId: string, rates: any[]) {
     const { data } = await httpClient.post(`/labs/${labId}/rates/sync`, { rates });
+    return data;
+  },
+
+  async deleteLabRate(labId: string, rateId: string) {
+    const { data } = await httpClient.delete(`/labs/${labId}/rates/${rateId}`);
     return data;
   },
 
@@ -172,8 +235,23 @@ export const healthcareService = {
     return data;
   },
 
+  async loginDiagnosticCenter(payload: { licenseNumber?: string; phone?: string; password?: string }) {
+    const { data } = await httpClient.post('/diagnostics/providers/login', payload);
+    return data;
+  },
+
+  async getDiagnosticDashboard(centerId: string) {
+    const { data } = await httpClient.get(`/diagnostics/providers/${centerId}/dashboard`);
+    return data;
+  },
+
   async syncDiagnosticTests(centerId: string, tests: any[]) {
     const { data } = await httpClient.post(`/diagnostics/providers/${centerId}/tests/sync`, { tests });
+    return data;
+  },
+
+  async deleteDiagnosticTest(centerId: string, testId: string) {
+    const { data } = await httpClient.delete(`/diagnostics/providers/${centerId}/tests/${testId}`);
     return data;
   },
 

@@ -18,10 +18,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Input, PreferenceControls } from "@/components/common";
+import { ClinicPortalSection } from "@/components/forms/clinic-portal-section";
+import { LabDiagnosticPortalSection } from "@/components/forms/lab-diagnostic-portal-section";
 import { healthcareService } from "@/services/healthcare.service";
 
 type FormTab =
   | "doctor"
+  | "clinic"
   | "pharmacy"
   | "ambulance"
   | "lab"
@@ -32,6 +35,7 @@ type FormTab =
 
 const TABS: { key: FormTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { key: "doctor", label: "Doctor Form & Login", icon: Stethoscope },
+  { key: "clinic", label: "Clinic / Hospital Profile", icon: Building2 },
   { key: "pharmacy", label: "Pharmacy & ERP API", icon: Store },
   { key: "ambulance", label: "Ambulance Owner", icon: Ambulance },
   { key: "lab", label: "Pathology Lab (30-40% Off)", icon: FlaskConical },
@@ -54,17 +58,27 @@ export default function PartnerFormsPage() {
     email: "",
     password: "",
     specialty: "general",
-    qualification: "",
-    consultationFee: "600",
+    registrationNumber: "",
     hospitalAffiliation: "",
     city: "Kolkata",
     district: "Kolkata",
     chamberAddress: "",
-    certificateUrl: "",
     avatarUrl: "",
+    bankAccountHolder: "",
+    bankAccountNumber: "",
+    ifscCode: "",
+    bankName: "",
+    upiId: "",
+    platformFeeConsentAccepted: false,
+    clinicFeePolicyConsentAccepted: false,
   });
+  const [docDegrees, setDocDegrees] = useState<{ degree: string; certificateUrl: string }[]>(() =>
+    Array.from({ length: 5 }, () => ({ degree: "", certificateUrl: "" })),
+  );
   const [docLogin, setDocLogin] = useState({ phone: "", email: "", password: "" });
   const [loggedDoctor, setLoggedDoctor] = useState<any>(null);
+  const [clinicConsultationFee, setClinicConsultationFee] = useState("");
+  const [clinicVideoFee, setClinicVideoFee] = useState("");
 
   // Pharmacy states
   const [pharmForm, setPharmForm] = useState({
@@ -98,37 +112,22 @@ export default function PartnerFormsPage() {
     vehicleType: "OXYGEN",
     city: "Kolkata",
     address: "",
-  });
-
-  // Lab states
-  const [labForm, setLabForm] = useState({
-    name: "",
-    licenseNumber: "",
-    phone: "",
-    email: "",
-    address: "",
-    city: "Kolkata",
-    softwareName: "LabSmart API",
-    testName: "Complete Blood Count (CBC)",
-    originalRate: "500",
-    discountPercent: "35",
-  });
-
-  // Diagnostic center states
-  const [diagForm, setDiagForm] = useState({
-    name: "",
-    facilityType: "DIAGNOSTIC_CENTER",
-    licenseNumber: "",
-    phone: "",
-    address: "",
-    city: "Kolkata",
-    softwareType: "HIS Connect",
-    testName: "MRI Brain Scan",
-    category: "RADIOLOGY",
-    originalRate: "6000",
+    ambulancePicUrl: "",
+    driverName: "",
+    driverPhone: "",
+    drivingLicensePicUrl: "",
+    bankAccountHolder: "",
+    bankName: "",
+    bankAccountNumber: "",
+    ifscCode: "",
+    upiId: "",
+    perKmPlatformConsentAccepted: false,
   });
 
   // Care providers states (Physio, Nurse, Pharmacist)
+  const [careDegreeRows, setCareDegreeRows] = useState<{ degree: string; certificateUrl: string }[]>([
+    { degree: "", certificateUrl: "" },
+  ]);
   const [careForm, setCareForm] = useState({
     name: "",
     phone: "",
@@ -152,11 +151,41 @@ export default function PartnerFormsPage() {
 
   const handleDoctorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!docForm.registrationNumber.trim()) {
+      toast.error("Medical Registration Number (Reg. No) is required.");
+      return;
+    }
+    if (!docForm.avatarUrl.trim()) {
+      toast.error("Doctor Photograph (Pic) is required.");
+      return;
+    }
+    for (const slot of docDegrees) {
+      if (slot.degree.trim() && !slot.certificateUrl.trim()) {
+        toast.error(`Please upload certificate pic for ${slot.degree.trim()}.`);
+        return;
+      }
+      if (!slot.degree.trim() && slot.certificateUrl.trim()) {
+        toast.error("Please enter the degree name for every uploaded certificate.");
+        return;
+      }
+    }
+    const filledDegrees = docDegrees
+      .filter((d) => d.degree.trim() && d.certificateUrl.trim())
+      .map((d) => ({ degree: d.degree.trim(), certificateUrl: d.certificateUrl.trim() }));
+    if (filledDegrees.length === 0) {
+      toast.error("At least one degree and its certificate upload are required for approval.");
+      return;
+    }
+    if (!docForm.platformFeeConsentAccepted || !docForm.clinicFeePolicyConsentAccepted) {
+      toast.error("Please check both required consent boxes before submitting.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await healthcareService.registerDoctor({
         ...docForm,
-        consultationFee: Number(docForm.consultationFee),
+        degreeCertificates: filledDegrees,
       });
       toast.success(res.message || "Doctor profile submitted for Admin approval!");
       setDocForm({
@@ -165,15 +194,21 @@ export default function PartnerFormsPage() {
         email: "",
         password: "",
         specialty: "general",
-        qualification: "",
-        consultationFee: "600",
+        registrationNumber: "",
         hospitalAffiliation: "",
         city: "Kolkata",
         district: "Kolkata",
         chamberAddress: "",
-        certificateUrl: "",
         avatarUrl: "",
+        bankAccountHolder: "",
+        bankAccountNumber: "",
+        ifscCode: "",
+        bankName: "",
+        upiId: "",
+        platformFeeConsentAccepted: false,
+        clinicFeePolicyConsentAccepted: false,
       });
+      setDocDegrees(Array.from({ length: 5 }, () => ({ degree: "", certificateUrl: "" })));
     } catch {
       // handled globally
     } finally {
@@ -187,7 +222,27 @@ export default function PartnerFormsPage() {
     try {
       const res = await healthcareService.loginDoctor(docLogin);
       setLoggedDoctor(res);
+      setClinicConsultationFee(String(res.doctor?.consultationFee ?? 0));
+      setClinicVideoFee(String(res.doctor?.videoFee ?? 0));
       toast.success(`Welcome Dr. ${res.doctor?.name}`);
+    } catch {
+      // handled globally
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSaveClinicFees = async () => {
+    const docId = loggedDoctor?.doctor?.id;
+    if (!docId) return;
+    setSubmitting(true);
+    try {
+      const updated = await healthcareService.updateDoctorProfile(docId, {
+        consultationFee: Number(clinicConsultationFee) || 0,
+        videoFee: Number(clinicVideoFee || clinicConsultationFee) || 0,
+      });
+      setLoggedDoctor((prev: any) => ({ ...prev, doctor: updated }));
+      toast.success("Clinic fees updated from clinic dashboard!");
     } catch {
       // handled globally
     } finally {
@@ -239,67 +294,54 @@ export default function PartnerFormsPage() {
 
   const handleAmbulanceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    try {
-      await healthcareService.registerAmbulanceProvider(ambForm);
-      toast.success("Ambulance profile created! You will receive nearest emergency alerts.");
-      setAmbForm({ ownerName: "", phone: "", licenseNumber: "", vehicleNumber: "", vehicleType: "OXYGEN", city: "Kolkata", address: "" });
-    } catch {
-      // handled
-    } finally {
-      setSubmitting(false);
+    if (!ambForm.ambulancePicUrl.trim()) {
+      toast.error("Ambulance picture upload is mandatory.");
+      return;
     }
-  };
-
-  const handleLabSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      await healthcareService.registerLab({
-        name: labForm.name,
-        licenseNumber: labForm.licenseNumber,
-        phone: labForm.phone,
-        email: labForm.email,
-        address: labForm.address,
-        city: labForm.city,
-        softwareName: labForm.softwareName,
-        rates: [
-          {
-            testName: labForm.testName,
-            originalRate: Number(labForm.originalRate),
-            discountPercent: Number(labForm.discountPercent),
-          },
-        ],
-      });
-      toast.success("Pathology lab registered with 30%-40% patient discount rates!");
-    } catch {
-      // handled
-    } finally {
-      setSubmitting(false);
+    if (!ambForm.driverName.trim() || !ambForm.driverPhone.trim()) {
+      toast.error("Driver name and driver number are mandatory.");
+      return;
     }
-  };
+    if (!ambForm.drivingLicensePicUrl.trim()) {
+      toast.error("Driving licence picture upload is mandatory.");
+      return;
+    }
+    const hasBank =
+      Boolean(ambForm.bankAccountHolder.trim()) &&
+      ((Boolean(ambForm.bankAccountNumber.trim()) && Boolean(ambForm.ifscCode.trim())) ||
+        Boolean(ambForm.upiId.trim()));
+    if (!hasBank) {
+      toast.error("Bank account owner details (Holder Name + Account/IFSC or UPI ID) are mandatory.");
+      return;
+    }
+    if (!ambForm.perKmPlatformConsentAccepted) {
+      toast.error('Please accept the consent: "As per km charge 2 rupees for platform services".');
+      return;
+    }
 
-  const handleDiagSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
     setSubmitting(true);
     try {
-      await healthcareService.registerDiagnosticCenter({
-        name: diagForm.name,
-        facilityType: diagForm.facilityType,
-        licenseNumber: diagForm.licenseNumber,
-        phone: diagForm.phone,
-        address: diagForm.address,
-        city: diagForm.city,
-        softwareType: diagForm.softwareType,
-        tests: [
-          {
-            testName: diagForm.testName,
-            category: diagForm.category,
-            originalRate: Number(diagForm.originalRate),
-          },
-        ],
+      const res = await healthcareService.registerAmbulanceProvider(ambForm);
+      toast.success(res.message || "Ambulance profile submitted! Pending Admin verification & approval.");
+      setAmbForm({
+        ownerName: "",
+        phone: "",
+        licenseNumber: "",
+        vehicleNumber: "",
+        vehicleType: "OXYGEN",
+        city: "Kolkata",
+        address: "",
+        ambulancePicUrl: "",
+        driverName: "",
+        driverPhone: "",
+        drivingLicensePicUrl: "",
+        bankAccountHolder: "",
+        bankName: "",
+        bankAccountNumber: "",
+        ifscCode: "",
+        upiId: "",
+        perKmPlatformConsentAccepted: false,
       });
-      toast.success("Diagnostic facility registered! Tests will display with a flat 20% discount.");
     } catch {
       // handled
     } finally {
@@ -309,13 +351,27 @@ export default function PartnerFormsPage() {
 
   const handleCareSubmit = async (type: "physiotherapists" | "nurses" | "pharmacists", e: React.FormEvent) => {
     e.preventDefault();
+    if (!careForm.photoUrl.trim()) {
+      toast.error("Profile picture upload is mandatory.");
+      return;
+    }
+    const filledCerts = careDegreeRows
+      .filter((r) => r.degree.trim() && r.certificateUrl.trim())
+      .map((r) => ({ degreeName: r.degree.trim(), certificateUrl: r.certificateUrl.trim() }));
+    if (filledCerts.length === 0) {
+      toast.error("At least one degree and certificate upload is mandatory.");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await healthcareService.registerCareProvider(type, {
         ...careForm,
         feeAmount: Number(careForm.feeAmount),
+        qualifications: filledCerts.map((c) => c.degreeName).join(", "),
+        certificateUrl: filledCerts[0].certificateUrl,
+        degreeCertificates: filledCerts,
       });
-      toast.success(res.message || "Profile created automatically!");
+      toast.success(res.message || "Submitted! Pending Admin verification & approval.");
       setCareForm({
         name: "",
         phone: "",
@@ -327,6 +383,7 @@ export default function PartnerFormsPage() {
         address: "",
         city: "Kolkata",
       });
+      setCareDegreeRows([{ degree: "", certificateUrl: "" }]);
     } catch {
       // handled
     } finally {
@@ -413,8 +470,8 @@ export default function PartnerFormsPage() {
                     <Input required placeholder="Dr. Subhashis Mukherjee" value={docForm.name} onChange={(e) => setDocForm({ ...docForm, name: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-muted">Academic Degrees *</label>
-                    <Input required placeholder="MBBS, MD (Cardiology)" value={docForm.qualification} onChange={(e) => setDocForm({ ...docForm, qualification: e.target.value })} />
+                    <label className="mb-1 block text-xs font-semibold text-muted">Medical Registration No (Reg. No) *</label>
+                    <Input required placeholder="WBMC-12345" value={docForm.registrationNumber} onChange={(e) => setDocForm({ ...docForm, registrationNumber: e.target.value })} />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-muted">Specialty *</label>
@@ -435,52 +492,134 @@ export default function PartnerFormsPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-muted">Consultation Fee (INR) *</label>
-                    <Input required type="number" placeholder="700" value={docForm.consultationFee} onChange={(e) => setDocForm({ ...docForm, consultationFee: e.target.value })} />
-                  </div>
-                  <div>
                     <label className="mb-1 block text-xs font-semibold text-muted">Phone Number *</label>
                     <Input required placeholder="+91 98300 12345" value={docForm.phone} onChange={(e) => setDocForm({ ...docForm, phone: e.target.value })} />
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-muted">Email &amp; Login Password</label>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-semibold text-muted">Email &amp; Login Password (Optional)</label>
                     <div className="grid grid-cols-2 gap-2">
                       <Input type="email" placeholder="doctor@clinic.in" value={docForm.email} onChange={(e) => setDocForm({ ...docForm, email: e.target.value })} />
                       <Input type="password" placeholder="Password" value={docForm.password} onChange={(e) => setDocForm({ ...docForm, password: e.target.value })} />
                     </div>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-muted">Affiliated Hospitals / Clinics *</label>
-                    <Input required placeholder="AMRI Dhakuria, Apollo Gleneagles" value={docForm.hospitalAffiliation} onChange={(e) => setDocForm({ ...docForm, hospitalAffiliation: e.target.value })} />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-muted">West Bengal City / District *</label>
-                    <Input required placeholder="Kolkata / Siliguri / Durgapur / Howrah" value={docForm.city} onChange={(e) => setDocForm({ ...docForm, city: e.target.value, district: e.target.value })} />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-semibold text-muted">Practice Chamber Address across West Bengal *</label>
-                    <Input required placeholder="Chamber address, landmarks & pin code" value={docForm.chamberAddress} onChange={(e) => setDocForm({ ...docForm, chamberAddress: e.target.value })} />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-muted">Upload Academic Certificate (Image/PDF or URL)</label>
+
+                  {/* Doctor Photograph (Must) */}
+                  <div className="sm:col-span-2 rounded-2xl border border-border bg-surface/40 p-4 space-y-2">
+                    <label className="block text-xs font-semibold text-muted">Doctor Photograph (Pic) *</label>
                     <div className="flex gap-2 items-center">
-                      <Input placeholder="https://... or upload file" value={docForm.certificateUrl} onChange={(e) => setDocForm({ ...docForm, certificateUrl: e.target.value })} />
-                      <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1">
-                        <Upload className="h-3.5 w-3.5" /> File
-                        <input type="file" className="hidden" accept="image/*,.pdf" onChange={(e) => handleFileAsDataUrl(e.target.files?.[0], (val) => setDocForm({ ...docForm, certificateUrl: val }))} />
-                      </label>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-muted">Upload Doctor Photograph</label>
-                    <div className="flex gap-2 items-center">
-                      <Input placeholder="https://... or upload photo" value={docForm.avatarUrl} onChange={(e) => setDocForm({ ...docForm, avatarUrl: e.target.value })} />
+                      {docForm.avatarUrl && (
+                        <img src={docForm.avatarUrl} alt="Doctor" className="h-10 w-10 rounded-full object-cover border border-border shrink-0" />
+                      )}
+                      <Input required placeholder="https://... or upload photo *" value={docForm.avatarUrl} onChange={(e) => setDocForm({ ...docForm, avatarUrl: e.target.value })} />
                       <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1">
                         <Upload className="h-3.5 w-3.5" /> Photo
                         <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileAsDataUrl(e.target.files?.[0], (val) => setDocForm({ ...docForm, avatarUrl: val }))} />
                       </label>
                     </div>
                   </div>
+
+                  {/* 5 Degrees + Certificate Upload Slots */}
+                  <div className="sm:col-span-2 rounded-2xl border border-border bg-surface/40 p-4 space-y-3">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Academic Degrees &amp; Certificate Uploads (5 Slots)</p>
+                      <p className="text-xs text-muted">Example: MBBS, MD, DM, MCh, MS — at least 1 degree &amp; its certificate pic is required for approval.</p>
+                    </div>
+                    <div className="space-y-2.5">
+                      {docDegrees.map((slot, idx) => {
+                        const placeholders = ["MBBS", "MD", "DM", "MCh", "MS"];
+                        return (
+                          <div key={idx} className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto] items-center">
+                            <Input
+                              placeholder={`Degree #${idx + 1} (e.g. ${placeholders[idx]})${idx === 0 ? " *" : ""}`}
+                              value={slot.degree}
+                              onChange={(e) =>
+                                setDocDegrees((prev) =>
+                                  prev.map((item, i) => (i === idx ? { ...item, degree: e.target.value } : item)),
+                                )
+                              }
+                            />
+                            <Input
+                              placeholder="Certificate file or URL"
+                              value={slot.certificateUrl}
+                              onChange={(e) =>
+                                setDocDegrees((prev) =>
+                                  prev.map((item, i) => (i === idx ? { ...item, certificateUrl: e.target.value } : item)),
+                                )
+                              }
+                            />
+                            <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1 h-10">
+                              <Upload className="h-3.5 w-3.5" /> {slot.certificateUrl ? "Uploaded" : "Upload Pic"}
+                              <input
+                                type="file"
+                                className="hidden"
+                                accept="image/*,.pdf"
+                                onChange={(e) =>
+                                  handleFileAsDataUrl(e.target.files?.[0], (val) =>
+                                    setDocDegrees((prev) =>
+                                      prev.map((item, i) => (i === idx ? { ...item, certificateUrl: val } : item)),
+                                    ),
+                                  )
+                                }
+                              />
+                            </label>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Optional Affiliated Hospital & Practice Location */}
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-muted">Affiliated / Attached Hospital (Optional)</label>
+                    <Input placeholder="AMRI Dhakuria, Apollo Gleneagles" value={docForm.hospitalAffiliation} onChange={(e) => setDocForm({ ...docForm, hospitalAffiliation: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-muted">City / District (Optional)</label>
+                    <Input placeholder="Kolkata / Siliguri / Durgapur / Howrah" value={docForm.city} onChange={(e) => setDocForm({ ...docForm, city: e.target.value, district: e.target.value })} />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-semibold text-muted">Practice Location / Chamber Address (Optional)</label>
+                    <Input placeholder="Chamber address, landmarks & pin code" value={docForm.chamberAddress} onChange={(e) => setDocForm({ ...docForm, chamberAddress: e.target.value })} />
+                  </div>
+
+                  {/* Bank Account / UPI */}
+                  <div className="sm:col-span-2 rounded-2xl border border-border bg-surface/40 p-4 space-y-3">
+                    <p className="text-sm font-semibold text-foreground">Bank Account / UPI Details</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Input placeholder="Account Holder Name" value={docForm.bankAccountHolder} onChange={(e) => setDocForm({ ...docForm, bankAccountHolder: e.target.value })} />
+                      <Input placeholder="Bank Account Number" value={docForm.bankAccountNumber} onChange={(e) => setDocForm({ ...docForm, bankAccountNumber: e.target.value })} />
+                      <Input placeholder="IFSC Code" value={docForm.ifscCode} onChange={(e) => setDocForm({ ...docForm, ifscCode: e.target.value })} />
+                      <Input placeholder="Bank Name" value={docForm.bankName} onChange={(e) => setDocForm({ ...docForm, bankName: e.target.value })} />
+                      <div className="sm:col-span-2">
+                        <Input placeholder="Or UPI ID (e.g. doctor@upi)" value={docForm.upiId} onChange={(e) => setDocForm({ ...docForm, upiId: e.target.value })} />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Consent Checkboxes */}
+                  <div className="sm:col-span-2 rounded-2xl border border-border bg-surface/40 p-4 space-y-3 text-xs">
+                    <label className="flex items-start gap-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={docForm.platformFeeConsentAccepted}
+                        onChange={(e) => setDocForm({ ...docForm, platformFeeConsentAccepted: e.target.checked })}
+                      />
+                      <span>
+                        For patients who book appointments for our services through the platform, a fee of 20 Rupees will be deducted per patient.
+                      </span>
+                    </label>
+                    <label className="flex items-start gap-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={docForm.clinicFeePolicyConsentAccepted}
+                        onChange={(e) => setDocForm({ ...docForm, clinicFeePolicyConsentAccepted: e.target.checked })}
+                      />
+                      <span>Fees will be set from the clinic dashboard.</span>
+                    </label>
+                  </div>
+
                   <div className="sm:col-span-2 pt-2">
                     <Button type="submit" loading={submitting} className="w-full sm:w-auto">
                       Submit Doctor Profile for Admin Approval
@@ -502,25 +641,40 @@ export default function PartnerFormsPage() {
                   </form>
 
                   {loggedDoctor && (
-                    <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3">
+                    <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-base font-bold">{loggedDoctor.doctor?.name}</p>
-                          <p className="text-xs text-muted">{loggedDoctor.doctor?.qualification} • {loggedDoctor.doctor?.city}</p>
+                          <p className="text-xs text-muted">
+                            {loggedDoctor.doctor?.qualification} • Reg: {loggedDoctor.doctor?.registrationNumber || "—"} • {loggedDoctor.doctor?.city}
+                          </p>
                         </div>
                         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                           Status: {loggedDoctor.doctor?.approvalStatus}
                         </span>
                       </div>
-                      <p className="text-xs text-muted">
-                        Consultation Fee: ₹{loggedDoctor.doctor?.consultationFee} • Appointments: {loggedDoctor.appointments?.length || 0}
-                      </p>
+                      <div className="grid gap-3 sm:grid-cols-3 items-end pt-2 border-t border-border/60">
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-muted">Clinic Fee (₹)</label>
+                          <Input type="number" value={clinicConsultationFee} onChange={(e) => setClinicConsultationFee(e.target.value)} />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-muted">Video Fee (₹)</label>
+                          <Input type="number" value={clinicVideoFee} onChange={(e) => setClinicVideoFee(e.target.value)} />
+                        </div>
+                        <Button type="button" onClick={handleSaveClinicFees} loading={submitting}>
+                          Save Clinic Fees
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </div>
               )}
             </div>
           )}
+
+          {/* 1B. CLINIC / HOSPITAL / NURSING HOME PROFILE */}
+          {activeTab === "clinic" && <ClinicPortalSection />}
 
           {/* 2. PARTNER PHARMACY + SOFTWARE API */}
           {activeTab === "pharmacy" && (
@@ -579,14 +733,14 @@ export default function PartnerFormsPage() {
 
           {/* 3. AMBULANCE OWNER */}
           {activeTab === "ambulance" && (
-            <form onSubmit={handleAmbulanceSubmit} className="space-y-4">
+            <form onSubmit={handleAmbulanceSubmit} className="space-y-5">
               <div>
-                <h2 className="text-xl font-bold">Ambulance Owner Registration</h2>
-                <p className="text-xs text-muted mt-1">Provide your name, phone number, and ambulance license to receive nearest emergency notifications.</p>
+                <h2 className="text-xl font-bold">Ambulance Profile Registration (Admin Approval Required)</h2>
+                <p className="text-xs text-muted mt-1">All fields marked mandatory are verified by Admin before your ambulance profile goes live.</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input required placeholder="Owner Name *" value={ambForm.ownerName} onChange={(e) => setAmbForm({ ...ambForm, ownerName: e.target.value })} />
-                <Input required placeholder="Phone Number *" value={ambForm.phone} onChange={(e) => setAmbForm({ ...ambForm, phone: e.target.value })} />
+                <Input required placeholder="Owner Phone Number *" value={ambForm.phone} onChange={(e) => setAmbForm({ ...ambForm, phone: e.target.value })} />
                 <Input required placeholder="Ambulance License Number *" value={ambForm.licenseNumber} onChange={(e) => setAmbForm({ ...ambForm, licenseNumber: e.target.value })} />
                 <Input placeholder="Vehicle Registration Number (e.g. WB-02-AL-4411)" value={ambForm.vehicleNumber} onChange={(e) => setAmbForm({ ...ambForm, vehicleNumber: e.target.value })} />
                 <select
@@ -600,65 +754,65 @@ export default function PartnerFormsPage() {
                   <option value="BLS">BLS Ambulance</option>
                 </select>
                 <Input placeholder="Base City / Area (West Bengal)" value={ambForm.city} onChange={(e) => setAmbForm({ ...ambForm, city: e.target.value })} />
-              </div>
-              <Button type="submit" loading={submitting}>Create Ambulance Owner Profile</Button>
-            </form>
-          )}
 
-          {/* 4. PATHOLOGY LAB */}
-          {activeTab === "lab" && (
-            <form onSubmit={handleLabSubmit} className="space-y-4">
-              <div>
-                <h2 className="text-xl font-bold">Pathological Laboratory Registration &amp; Rate Sync</h2>
-                <p className="text-xs text-muted mt-1">Lab rates pulled from your software are displayed to patients with a 30% to 40% discount.</p>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-muted">1. Ambulance Pic Upload (Mandatory) *</label>
+                  <div className="flex gap-2 items-center">
+                    <Input placeholder="Upload ambulance pic *" value={ambForm.ambulancePicUrl} onChange={(e) => setAmbForm({ ...ambForm, ambulancePicUrl: e.target.value })} />
+                    <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1">
+                      <Upload className="h-3.5 w-3.5" /> Ambulance Pic
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileAsDataUrl(e.target.files?.[0], (val) => setAmbForm({ ...ambForm, ambulancePicUrl: val }))} />
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-muted">3. Driving Licence Pic Upload (Mandatory) *</label>
+                  <div className="flex gap-2 items-center">
+                    <Input placeholder="Upload driving licence pic *" value={ambForm.drivingLicensePicUrl} onChange={(e) => setAmbForm({ ...ambForm, drivingLicensePicUrl: e.target.value })} />
+                    <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1">
+                      <Upload className="h-3.5 w-3.5" /> Licence Pic
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileAsDataUrl(e.target.files?.[0], (val) => setAmbForm({ ...ambForm, drivingLicensePicUrl: val }))} />
+                    </label>
+                  </div>
+                </div>
+
+                <Input required placeholder="2. Driver Name (Mandatory) *" value={ambForm.driverName} onChange={(e) => setAmbForm({ ...ambForm, driverName: e.target.value })} />
+                <Input required placeholder="Driver Phone Number (Mandatory) *" value={ambForm.driverPhone} onChange={(e) => setAmbForm({ ...ambForm, driverPhone: e.target.value })} />
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input required placeholder="Laboratory Name *" value={labForm.name} onChange={(e) => setLabForm({ ...labForm, name: e.target.value })} />
-                <Input required placeholder="NABL / Clinical License Number *" value={labForm.licenseNumber} onChange={(e) => setLabForm({ ...labForm, licenseNumber: e.target.value })} />
-                <Input required placeholder="Phone *" value={labForm.phone} onChange={(e) => setLabForm({ ...labForm, phone: e.target.value })} />
-                <Input placeholder="Lab Software Name (e.g. LabSmart / Crelio)" value={labForm.softwareName} onChange={(e) => setLabForm({ ...labForm, softwareName: e.target.value })} />
-                <Input required placeholder="Address *" value={labForm.address} onChange={(e) => setLabForm({ ...labForm, address: e.target.value })} />
-                <Input placeholder="City (West Bengal)" value={labForm.city} onChange={(e) => setLabForm({ ...labForm, city: e.target.value })} />
-                <Input placeholder="Sample Test Name (e.g. CBC)" value={labForm.testName} onChange={(e) => setLabForm({ ...labForm, testName: e.target.value })} />
-                <div className="grid grid-cols-2 gap-2">
-                  <Input type="number" placeholder="Software Rate (₹)" value={labForm.originalRate} onChange={(e) => setLabForm({ ...labForm, originalRate: e.target.value })} />
-                  <Input type="number" min={30} max={40} placeholder="Discount % (30-40)" value={labForm.discountPercent} onChange={(e) => setLabForm({ ...labForm, discountPercent: e.target.value })} />
+
+              <div className="rounded-2xl border border-border bg-surface/50 p-4 space-y-3">
+                <h3 className="text-sm font-bold">4. Bank Account Owner Details (Mandatory) *</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input required placeholder="Bank Account Holder Name *" value={ambForm.bankAccountHolder} onChange={(e) => setAmbForm({ ...ambForm, bankAccountHolder: e.target.value })} />
+                  <Input placeholder="Bank Name" value={ambForm.bankName} onChange={(e) => setAmbForm({ ...ambForm, bankName: e.target.value })} />
+                  <Input placeholder="Account Number" value={ambForm.bankAccountNumber} onChange={(e) => setAmbForm({ ...ambForm, bankAccountNumber: e.target.value })} />
+                  <Input placeholder="IFSC Code" value={ambForm.ifscCode} onChange={(e) => setAmbForm({ ...ambForm, ifscCode: e.target.value })} />
+                  <Input placeholder="OR UPI ID (e.g. name@upi)" value={ambForm.upiId} onChange={(e) => setAmbForm({ ...ambForm, upiId: e.target.value })} />
                 </div>
               </div>
-              <Button type="submit" loading={submitting}>Register Lab &amp; Sync Discounted Rates</Button>
+
+              <label className="flex items-start gap-2.5 rounded-xl border border-border bg-surface/50 p-3.5 text-xs font-semibold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={ambForm.perKmPlatformConsentAccepted}
+                  onChange={(e) => setAmbForm({ ...ambForm, perKmPlatformConsentAccepted: e.target.checked })}
+                  className="mt-0.5 h-4 w-4 accent-primary"
+                />
+                <span>5. ✅ As per km charge 2 rupees for platform services *</span>
+              </label>
+
+              <Button type="submit" loading={submitting}>Submit Ambulance Profile for Admin Approval</Button>
             </form>
           )}
 
-          {/* 5. DIAGNOSTIC CENTER / HOSPITAL / NURSING HOME */}
-          {activeTab === "diagnostic" && (
-            <form onSubmit={handleDiagSubmit} className="space-y-4">
-              <div>
-                <h2 className="text-xl font-bold">Diagnostic Tests — Center, Hospital &amp; Nursing Home Onboarding</h2>
-                <p className="text-xs text-muted mt-1">Connect your diagnostic test rates via software to display directly to patients with a flat 20% discount.</p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input required placeholder="Facility Name *" value={diagForm.name} onChange={(e) => setDiagForm({ ...diagForm, name: e.target.value })} />
-                <select
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm"
-                  value={diagForm.facilityType}
-                  onChange={(e) => setDiagForm({ ...diagForm, facilityType: e.target.value })}
-                >
-                  <option value="DIAGNOSTIC_CENTER">Diagnostic Center</option>
-                  <option value="HOSPITAL">Hospital</option>
-                  <option value="NURSING_HOME">Nursing Home</option>
-                </select>
-                <Input required placeholder="License Number *" value={diagForm.licenseNumber} onChange={(e) => setDiagForm({ ...diagForm, licenseNumber: e.target.value })} />
-                <Input required placeholder="Phone *" value={diagForm.phone} onChange={(e) => setDiagForm({ ...diagForm, phone: e.target.value })} />
-                <Input required placeholder="Address *" value={diagForm.address} onChange={(e) => setDiagForm({ ...diagForm, address: e.target.value })} />
-                <Input placeholder="Software System (e.g. HIS Connect)" value={diagForm.softwareType} onChange={(e) => setDiagForm({ ...diagForm, softwareType: e.target.value })} />
-                <Input placeholder="Initial Test Name (e.g. MRI Brain)" value={diagForm.testName} onChange={(e) => setDiagForm({ ...diagForm, testName: e.target.value })} />
-                <Input type="number" placeholder="Original Test Rate (20% off applied)" value={diagForm.originalRate} onChange={(e) => setDiagForm({ ...diagForm, originalRate: e.target.value })} />
-              </div>
-              <Button type="submit" loading={submitting}>Connect Diagnostic Facility (20% Off)</Button>
-            </form>
-          )}
+          {/* 4. PATHOLOGY LAB PROFILE DASHBOARD */}
+          {activeTab === "lab" && <LabDiagnosticPortalSection mode="blood" />}
 
-          {/* 6, 7, 8. PHYSIOTHERAPIST, NURSE, PHARMACIST GOOGLE FORMS */}
+          {/* 5. DIAGNOSTIC CENTER PROFILE DASHBOARD */}
+          {activeTab === "diagnostic" && <LabDiagnosticPortalSection mode="diagnostic" />}
+
+          {/* 6, 7, 8. PHYSIOTHERAPIST, NURSE, PHARMACIST FORMS */}
           {(activeTab === "physiotherapist" || activeTab === "nurse" || activeTab === "pharmacist") && (
             <form
               onSubmit={(e) =>
@@ -675,31 +829,25 @@ export default function PartnerFormsPage() {
             >
               <div>
                 <h2 className="text-xl font-bold capitalize">
-                  {activeTab === "nurse" ? "Home Caretaker / Nurse" : activeTab} Registration (Google Form)
+                  {activeTab === "nurse" ? "Home Caretaker / Nurse" : activeTab} Registration (Admin Verification Required)
                 </h2>
                 <p className="text-xs text-muted mt-1">
-                  {activeTab === "pharmacist"
-                    ? "Profile is automatically created. Enter annual fee (e.g. ₹60,000 or ₹70,000 per year). Customer bookings pay ₹2,000-₹3,000 advance."
-                    : activeTab === "nurse"
-                      ? "Specify qualifications (GNM / B.Sc. Nursing), service fees, photograph, and address. Profile is automatically created."
-                      : "Submit qualifications, consultation fees, and address to automatically create your physiotherapist profile."}
+                  Profile photo upload and degree certificate upload are mandatory. Admin reviews and approves your submission before it goes live.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-semibold text-muted">1. Photograph Upload (Mandatory) *</label>
+                  <div className="flex gap-2 items-center">
+                    <Input placeholder="Upload profile photo *" value={careForm.photoUrl} onChange={(e) => setCareForm({ ...careForm, photoUrl: e.target.value })} />
+                    <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1">
+                      <Upload className="h-3.5 w-3.5" /> Upload Pic *
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileAsDataUrl(e.target.files?.[0], (val) => setCareForm({ ...careForm, photoUrl: val }))} />
+                    </label>
+                  </div>
+                </div>
                 <Input required placeholder="Full Name *" value={careForm.name} onChange={(e) => setCareForm({ ...careForm, name: e.target.value })} />
                 <Input required placeholder="Phone Number *" value={careForm.phone} onChange={(e) => setCareForm({ ...careForm, phone: e.target.value })} />
-                <Input
-                  required
-                  placeholder={
-                    activeTab === "nurse"
-                      ? "Qualifications (e.g. GNM or B.Sc. Nursing) *"
-                      : activeTab === "pharmacist"
-                        ? "Qualifications & Reg # (e.g. B.Pharm, WBPC) *"
-                        : "Qualifications (e.g. BPT, MPT) *"
-                  }
-                  value={careForm.qualifications}
-                  onChange={(e) => setCareForm({ ...careForm, qualifications: e.target.value })}
-                />
                 <Input
                   required
                   type="number"
@@ -715,18 +863,69 @@ export default function PartnerFormsPage() {
                 />
                 <Input required placeholder="Full Address (West Bengal) *" value={careForm.address} onChange={(e) => setCareForm({ ...careForm, address: e.target.value })} />
                 <Input placeholder="City / District" value={careForm.city} onChange={(e) => setCareForm({ ...careForm, city: e.target.value })} />
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-semibold text-muted">Photograph (URL or File Upload)</label>
-                  <div className="flex gap-2 items-center">
-                    <Input placeholder="Photo URL or upload" value={careForm.photoUrl} onChange={(e) => setCareForm({ ...careForm, photoUrl: e.target.value })} />
-                    <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1">
-                      <Upload className="h-3.5 w-3.5" /> Photo
-                      <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileAsDataUrl(e.target.files?.[0], (val) => setCareForm({ ...careForm, photoUrl: val }))} />
-                    </label>
+
+                <div className="sm:col-span-2 rounded-2xl border border-border bg-surface/50 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-bold">2. Degrees &amp; Certificate Uploads (Mandatory) *</h3>
+                    {careDegreeRows.length < 5 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCareDegreeRows([...careDegreeRows, { degree: "", certificateUrl: "" }])}
+                      >
+                        + Add Degree
+                      </Button>
+                    )}
                   </div>
+                  {careDegreeRows.map((row, idx) => (
+                    <div key={idx} className="grid gap-2 sm:grid-cols-2 items-center">
+                      <Input
+                        placeholder={
+                          activeTab === "nurse"
+                            ? "Degree (e.g. GNM / B.Sc Nursing) *"
+                            : activeTab === "pharmacist"
+                              ? "Degree (e.g. D.Pharm / B.Pharm) *"
+                              : "Degree (e.g. BPT / MPT) *"
+                        }
+                        value={row.degree}
+                        onChange={(e) => {
+                          const next = [...careDegreeRows];
+                          next[idx] = { ...next[idx], degree: e.target.value };
+                          setCareDegreeRows(next);
+                        }}
+                      />
+                      <div className="flex items-center gap-2">
+                        <Input
+                          placeholder="Upload certificate pic *"
+                          value={row.certificateUrl}
+                          onChange={(e) => {
+                            const next = [...careDegreeRows];
+                            next[idx] = { ...next[idx], certificateUrl: e.target.value };
+                            setCareDegreeRows(next);
+                          }}
+                        />
+                        <label className="cursor-pointer rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold hover:bg-surface-hover shrink-0 inline-flex items-center gap-1">
+                          <Upload className="h-3.5 w-3.5" /> Cert *
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept="image/*,.pdf"
+                            onChange={(e) =>
+                              handleFileAsDataUrl(e.target.files?.[0], (val) => {
+                                const next = [...careDegreeRows];
+                                next[idx] = { ...next[idx], certificateUrl: val };
+                                setCareDegreeRows(next);
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <Button type="submit" loading={submitting}>Submit Google Form &amp; Create Profile Automatically</Button>
+              <Button type="submit" loading={submitting}>Submit Profile for Admin Verification</Button>
             </form>
           )}
         </div>

@@ -349,6 +349,16 @@ export const adminService = {
     return data;
   },
 
+  async approveAmbulanceProvider(id: string) {
+    const { data } = await httpClient.put(`/admin/ambulances/providers/${id}/approve`);
+    return data;
+  },
+
+  async rejectAmbulanceProvider(id: string, reason?: string) {
+    const { data } = await httpClient.put(`/admin/ambulances/providers/${id}/reject`, { reason });
+    return data;
+  },
+
   async dispatchAmbulance(requestId: string, providerId: string) {
     const { data } = await httpClient.put(`/admin/ambulances/requests/${requestId}/dispatch`, { providerId });
     return data;
@@ -356,6 +366,21 @@ export const adminService = {
 
   async getBloodTests() {
     const { data } = await httpClient.get<{ labs: any[]; requests: any[] }>(`/admin/blood-tests`);
+    return data;
+  },
+
+  async approveLab(id: string) {
+    const { data } = await httpClient.put(`/admin/labs/${id}/approve`);
+    return data;
+  },
+
+  async rejectLab(id: string, reason?: string) {
+    const { data } = await httpClient.put(`/admin/labs/${id}/reject`, { reason });
+    return data;
+  },
+
+  async setLabDiscount(id: string, discountPercent: number) {
+    const { data } = await httpClient.put(`/admin/labs/${id}/discount`, { discountPercent });
     return data;
   },
 
@@ -369,8 +394,33 @@ export const adminService = {
     return data;
   },
 
+  async approveDiagnosticCenter(id: string) {
+    const { data } = await httpClient.put(`/admin/diagnostics/centers/${id}/approve`);
+    return data;
+  },
+
+  async rejectDiagnosticCenter(id: string, reason?: string) {
+    const { data } = await httpClient.put(`/admin/diagnostics/centers/${id}/reject`, { reason });
+    return data;
+  },
+
+  async setDiagnosticCenterDiscount(id: string, discountPercent: number) {
+    const { data } = await httpClient.put(`/admin/diagnostics/centers/${id}/discount`, { discountPercent });
+    return data;
+  },
+
   async getCareProviders() {
     const { data } = await httpClient.get<{ providers: any[]; bookings: any[] }>(`/admin/providers`);
+    return data;
+  },
+
+  async approveCareProvider(id: string) {
+    const { data } = await httpClient.put(`/admin/providers/${id}/approve`);
+    return data;
+  },
+
+  async rejectCareProvider(id: string, reason?: string) {
+    const { data } = await httpClient.put(`/admin/providers/${id}/reject`, { reason });
     return data;
   },
 
