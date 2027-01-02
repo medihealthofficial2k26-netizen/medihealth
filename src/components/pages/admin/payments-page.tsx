@@ -1,6 +1,8 @@
 "use client";
 
-import { CreditCard, Download } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { CreditCard, Download, CheckCircle2, Receipt } from "lucide-react";
+import { toast } from "sonner";
 import {
   Badge,
   Button,
@@ -15,7 +17,8 @@ import {
 } from "@/components/common";
 import { usePayments } from "@/hooks/use-admin";
 import { useListPage } from "@/hooks/use-list-page";
-import { formatCurrency } from "@/lib/utils";
+import { adminService } from "@/services/admin.service";
+import { formatCurrency, formatDateTimeDDMMYY } from "@/lib/utils";
 
 const TABS = [
   { label: "All", value: "all" },
@@ -33,8 +36,21 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export function AdminPaymentsPage() {
+  const queryClient = useQueryClient();
   const { page, pageSize, search, status, setPage, setPageSize, setSearch, setStatus, params } = useListPage();
   const { data, isLoading } = usePayments(params);
+  const { data: merchantBillsData } = useQuery({
+    queryKey: ["admin", "merchant-bills"],
+    queryFn: () => adminService.getMerchantCommissionBills(),
+    refetchInterval: 15_000,
+  });
+  const markBillPaidMut = useMutation({
+    mutationFn: (id: string) => adminService.markMerchantBillPaid(id),
+    onSuccess: () => {
+      toast.success("Merchant commission bill marked Paid by Admin!");
+      queryClient.invalidateQueries({ queryKey: ["admin", "merchant-bills"] });
+    },
+  });
   const rows = data?.data ?? [];
   const totalAmount = rows.reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const pendingAmount = rows.filter((p) => p.status === "pending").reduce((sum, p) => sum + Number(p.amount || 0), 0);
@@ -62,6 +78,53 @@ export function AdminPaymentsPage() {
         </div>
       </div>
       <FilterTabs tabs={TABS} active={status} onChange={setStatus} />
+      <DataCard>
+        <DataCardHeader
+          title="Merchant Commission Bills Sent to Admin"
+          description={`Today (${merchantBillsData?.todayDate || "Today"}): Total Sent ₹${Number(merchantBillsData?.todayTotalSent || 0).toFixed(2)} • Paid ₹${Number(merchantBillsData?.todayPaidByAdmin || 0).toFixed(2)}`}
+          icon={<Receipt className="h-4 w-4 text-primary" />}
+        />
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[820px] text-left text-xs">
+            <thead className="bg-surface uppercase text-muted">
+              <tr>
+                <th className="px-5 py-3">Bill #</th>
+                <th className="px-5 py-3">Pharmacy</th>
+                <th className="px-5 py-3">Order / Invoice</th>
+                <th className="px-5 py-3">Customer Total</th>
+                <th className="px-5 py-3">Comm % &amp; Amount</th>
+                <th className="px-5 py-3">Date &amp; Time</th>
+                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {(merchantBillsData?.bills || []).map((b: any) => (
+                <tr key={b.id}>
+                  <td className="px-5 py-3 font-mono font-semibold text-primary">{b.billNumber}</td>
+                  <td className="px-5 py-3 font-medium">{b.storeName}</td>
+                  <td className="px-5 py-3">{b.orderNumber} / {b.customerInvoiceNumber || "—"}</td>
+                  <td className="px-5 py-3">{formatCurrency(b.orderSubtotal, "INR")}</td>
+                  <td className="px-5 py-3 font-bold">{b.commissionPercent}% = {formatCurrency(b.commissionAmount, "INR")}</td>
+                  <td className="px-5 py-3 text-muted">{formatDateTimeDDMMYY(b.createdAt)}</td>
+                  <td className="px-5 py-3"><StatusBadge status={b.paymentStatus === "PAID_BY_ADMIN" ? "completed" : "pending"} /></td>
+                  <td className="px-5 py-3">
+                    {b.paymentStatus === "PAID_BY_ADMIN" ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Paid
+                      </span>
+                    ) : (
+                      <Button size="sm" variant="outline" onClick={() => markBillPaidMut.mutate(b.id)}>
+                        Mark Paid by Admin
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </DataCard>
       <DataCard>
         <DataCardHeader title="Transactions" description={`${data?.meta.total ?? 0} transactions`} icon={<CreditCard className="h-4 w-4" />} />
         <div className="border-b border-border px-5 py-4">

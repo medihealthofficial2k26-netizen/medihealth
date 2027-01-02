@@ -1,22 +1,46 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { /* Bell, */ ChevronDown, LogOut, Menu /* , Search */ } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Bell, CheckCheck, ChevronDown, LogOut, Menu } from "lucide-react";
 import { toast } from "sonner";
-import { /* Input, */ PreferenceControls } from "@/components/common";
+import { PreferenceControls } from "@/components/common";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAuthStore } from "@/store/auth.store";
 import { useUiStore } from "@/store/ui.store";
+import { merchantService } from "@/services/merchant.service";
+import { formatDateTimeDDMMYY } from "@/lib/utils";
 import { httpClient } from "@/lib/http-client";
 
 export function MerchantHeader() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
-  // const notificationsCount = 3;
+  const [notifOpen, setNotifOpen] = useState(false);
   const { t } = useTranslation();
+
+  const { data: notifData } = useQuery({
+    queryKey: ["merchant", "notifications"],
+    queryFn: () => merchantService.getNotifications(),
+    refetchInterval: 10_000,
+    retry: false,
+  });
+
+  const markReadMut = useMutation({
+    mutationFn: (id: string) => merchantService.markNotificationRead(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["merchant", "notifications"] }),
+  });
+
+  const markAllReadMut = useMutation({
+    mutationFn: () => merchantService.markAllNotificationsRead(),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["merchant", "notifications"] }),
+  });
+
+  const notificationsCount = notifData?.unreadCount ?? 0;
 
   const handleLogout = async () => {
     try {
@@ -40,33 +64,75 @@ export function MerchantHeader() {
         >
           <Menu className="h-5 w-5" />
         </button>
-
-        {/* <div className="w-full max-w-xl">
-          <Input
-            placeholder={t("search.merchant")}
-            leftIcon={<Search className="h-4 w-4" />}
-            rightElement={
-              <kbd className="rounded-md border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted">
-                Ctrl + K
-              </kbd>
-            }
-          />
-        </div> */}
       </div>
 
       <div className="flex items-center gap-3">
         <PreferenceControls />
 
-        {/* <button
-          type="button"
-          className="relative rounded-full p-2 text-muted transition hover:bg-surface hover:text-foreground"
-          aria-label={t("common.notifications")}
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
-            {notificationsCount}
-          </span>
-        </button> */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setNotifOpen((prev) => !prev)}
+            className="relative rounded-full p-2 text-muted transition hover:bg-surface hover:text-foreground cursor-pointer"
+            aria-label={t("common.notifications")}
+            title="Notifications"
+          >
+            <Bell className="h-5 w-5" />
+            {notificationsCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white shadow">
+                {notificationsCount > 99 ? "99+" : notificationsCount}
+              </span>
+            )}
+          </button>
+
+          {notifOpen && (
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-border bg-card shadow-xl z-50 overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                <p className="text-xs font-bold text-foreground">
+                  Pharmacy Notifications ({notificationsCount} unread)
+                </p>
+                {notificationsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => markAllReadMut.mutate()}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                  </button>
+                )}
+              </div>
+              <div className="max-h-80 overflow-y-auto divide-y divide-border">
+                {(notifData?.data || []).length === 0 ? (
+                  <p className="p-4 text-xs text-muted">No notifications yet.</p>
+                ) : (
+                  (notifData?.data || []).slice(0, 15).map((n: any, idx: number) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => {
+                        if (!n.isRead) markReadMut.mutate(n.id);
+                        setNotifOpen(false);
+                        router.push("/merchant/orders");
+                      }}
+                      className={`w-full text-left p-3.5 transition hover:bg-surface cursor-pointer ${
+                        n.isRead ? "opacity-75" : "bg-primary/5"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-bold text-foreground">
+                          #{idx + 1} • {n.title}
+                        </p>
+                        {!n.isRead && <span className="h-2 w-2 rounded-full bg-red-600 shrink-0" />}
+                      </div>
+                      <p className="mt-1 text-[11px] text-muted">{n.message}</p>
+                      <p className="mt-1 text-[10px] text-muted">{formatDateTimeDDMMYY(n.createdAt)}</p>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"

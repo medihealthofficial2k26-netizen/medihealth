@@ -424,6 +424,21 @@ export const adminService = {
     return data;
   },
 
+  async getMerchantCommissionBills() {
+    const { data } = await httpClient.get<{
+      todayDate: string;
+      todayTotalSent: number;
+      todayPaidByAdmin: number;
+      bills: any[];
+    }>(`/admin/merchant-bills`);
+    return data;
+  },
+
+  async markMerchantBillPaid(id: string) {
+    const { data } = await httpClient.put(`/admin/merchant-bills/${id}/mark-paid`);
+    return data;
+  },
+
   async updateCareProviderBookingStatus(id: string, status: string) {
     const { data } = await httpClient.put(`/admin/provider-bookings/${id}/status`, { status });
     return data;

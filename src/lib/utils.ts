@@ -47,3 +47,22 @@ export function resolveAssetUrl(url?: string | null): string | undefined {
   const origin = apiBase.replace(/\/api(?:\/v1)?\/?$/i, "");
   return `${origin}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
 }
+
+export function formatDateTimeDDMMYY(value?: string | Date | null): string {
+  if (!value) return "—";
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d.getTime())) return String(value);
+
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = String(d.getFullYear()).slice(-2);
+
+  let hours = d.getHours();
+  const minutes = String(d.getMinutes()).padStart(2, "0");
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12;
+  if (hours === 0) hours = 12;
+  const hh = String(hours).padStart(2, "0");
+
+  return `${day}/${month}/${year} ${hh}:${minutes} ${ampm}`;
+}

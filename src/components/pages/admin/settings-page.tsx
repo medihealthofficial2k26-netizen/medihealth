@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Save, Server, Shield } from "lucide-react";
+import { Bell, Landmark, Save, Server, Shield } from "lucide-react";
 import {
   Button,
   DataCard,
@@ -28,6 +28,11 @@ export function AdminSettingsPage() {
     commissionRate: rawSettings?.commissionRate ?? 8.5,
     autoApproveStores: rawSettings?.autoApproveStores ?? false,
     maintenanceMode: rawSettings?.maintenanceMode ?? false,
+    bankAccountHolder: rawSettings?.bankAccountHolder ?? "",
+    bankName: rawSettings?.bankName ?? "",
+    bankAccountNumber: rawSettings?.bankAccountNumber ?? "",
+    ifscCode: rawSettings?.ifscCode ?? "",
+    upiId: rawSettings?.upiId ?? "",
     notifications: {
       emailAlerts: rawSettings?.notifications?.emailAlerts ?? true,
       smsAlerts: rawSettings?.notifications?.smsAlerts ?? true,
@@ -67,6 +72,56 @@ export function AdminSettingsPage() {
           </Button>
         }
       />
+
+      <DataCard>
+        <DataCardHeader
+          title="Platform Receiving Savings Bank Account & UPI"
+          description="Set your Savings Bank Account & UPI ID to immediately receive customer payments for Medicine Orders & Doctor Booking Advance"
+          icon={<Landmark className="h-4 w-4 text-primary" />}
+        />
+        <div className="grid gap-4 p-5 sm:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-muted">Account Holder Name</label>
+            <Input
+              placeholder="e.g. Subhajit Das"
+              value={settings.bankAccountHolder || ""}
+              onChange={(e) => setForm({ ...settings, bankAccountHolder: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-muted">Savings Bank Name</label>
+            <Input
+              placeholder="e.g. State Bank of India / HDFC"
+              value={settings.bankName || ""}
+              onChange={(e) => setForm({ ...settings, bankName: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-muted">Savings Account Number</label>
+            <Input
+              placeholder="Enter Bank Account Number"
+              value={settings.bankAccountNumber || ""}
+              onChange={(e) => setForm({ ...settings, bankAccountNumber: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-muted">IFSC Code</label>
+            <Input
+              placeholder="e.g. SBIN0001234"
+              value={settings.ifscCode || ""}
+              onChange={(e) => setForm({ ...settings, ifscCode: e.target.value.toUpperCase() })}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1.5 block text-sm font-medium text-muted">Receiving UPI ID (GPay / PhonePe / Paytm)</label>
+            <Input
+              placeholder="e.g. yourname@okicici or 98XXXXXXXX@ybl"
+              value={settings.upiId || ""}
+              onChange={(e) => setForm({ ...settings, upiId: e.target.value })}
+            />
+          </div>
+        </div>
+      </DataCard>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <DataCard>

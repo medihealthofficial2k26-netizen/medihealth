@@ -19,7 +19,7 @@ import {
 import { useAdminOrders, useDeliveryAgents } from "@/hooks/use-admin";
 import { useListPage } from "@/hooks/use-list-page";
 import { adminService } from "@/services/admin.service";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDateTimeDDMMYY } from "@/lib/utils";
 
 const TABS = [
   { label: "All", value: "all" },
@@ -122,7 +122,10 @@ export function AdminOrdersPage() {
               {isLoading && Array.from({ length: pageSize }).map((_, i) => <TableRowSkeleton key={i} columns={8} />)}
               {!isLoading && data?.data.map((order: any) => (
                 <tr key={order.id} className="hover:bg-surface/70">
-                  <td className="px-5 py-4 font-medium text-primary">{order.orderNumber}</td>
+                  <td className="px-5 py-4">
+                    <p className="font-medium text-primary">{order.orderNumber}</p>
+                    <p className="text-[11px] text-muted">{formatDateTimeDDMMYY(order.createdAt)}</p>
+                  </td>
                   <td className="px-5 py-4">
                     <p className="text-foreground font-medium">{order.customerName}</p>
                     <p className="text-xs text-muted">{order.patientPhone || "—"}</p>

@@ -221,6 +221,11 @@ export interface PlatformSettings {
   commissionRate: number;
   autoApproveStores: boolean;
   maintenanceMode: boolean;
+  bankAccountHolder?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  ifscCode?: string;
+  upiId?: string;
   notifications: {
     emailAlerts: boolean;
     smsAlerts: boolean;

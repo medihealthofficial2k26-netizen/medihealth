@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { FileText, ShoppingBag, Receipt, Truck, X, Printer } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { FileText, ShoppingBag, Receipt, Truck, X, Printer, CheckCircle2, IndianRupee } from "lucide-react";
 import { toast } from "sonner";
 import {
   Badge,
@@ -10,6 +10,7 @@ import {
   DataCard,
   DataCardHeader,
   FilterTabs,
+  Input,
   PageHeader,
   Pagination,
   SearchToolbar,
@@ -19,7 +20,7 @@ import {
 import { useMerchantOrders } from "@/hooks/use-merchant";
 import { useListPage } from "@/hooks/use-list-page";
 import { merchantService } from "@/services/merchant.service";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDateTimeDDMMYY } from "@/lib/utils";
 
 const TABS = [
   { label: "All", value: "all" },
@@ -33,16 +34,34 @@ export function MerchantOrdersPage() {
   const queryClient = useQueryClient();
   const { page, pageSize, search, status, setPage, setPageSize, setSearch, setStatus, params } = useListPage();
   const { data, isLoading } = useMerchantOrders(params);
+  const { data: commData } = useQuery({
+    queryKey: ["merchant", "commission-bills"],
+    queryFn: () => merchantService.getCommissionBills(),
+    refetchInterval: 15_000,
+  });
   const [activeBill, setActiveBill] = useState<any>(null);
+  const [commissionPercentInput, setCommissionPercentInput] = useState<string>("");
 
   const billMutation = useMutation({
-    mutationFn: (orderId: string) => merchantService.prepareAndGenerateBill(orderId),
+    mutationFn: ({ orderId, commissionPercent }: { orderId: string; commissionPercent?: number }) =>
+      merchantService.prepareAndGenerateBill(orderId, { commissionPercent }),
     onSuccess: (res: any) => {
-      toast.success(`Pharmacy bill ${res.bill?.invoiceNumber} generated! Ready for delivery handover.`);
+      toast.success(
+        `Bill ${res.bill?.invoiceNumber} printed & Commission Bill ${res.commissionBill?.billNumber} sent to Admin! Today's Total: ₹${res.todayTotalSent}`,
+      );
       setActiveBill(res.bill);
       queryClient.invalidateQueries({ queryKey: ["merchant"] });
     },
     onError: () => toast.error("Failed to generate pharmacy bill"),
+  });
+
+  const paidByAdminMutation = useMutation({
+    mutationFn: (billId: string) => merchantService.markCommissionBillPaidByAdmin(billId),
+    onSuccess: () => {
+      toast.success("Marked as Paid by Admin!");
+      queryClient.invalidateQueries({ queryKey: ["merchant", "commission-bills"] });
+    },
+    onError: () => toast.error("Could not update status"),
   });
 
   const handoverMutation = useMutation({
@@ -62,7 +81,23 @@ export function MerchantOrdersPage() {
       />
       <FilterTabs tabs={TABS} active={status} onChange={setStatus} />
       <DataCard>
-        <DataCardHeader title="Order Queue" description={`${data?.meta.total ?? 0} orders`} icon={<ShoppingBag className="h-4 w-4" />} />
+        <DataCardHeader
+          title="Order Queue"
+          description={`${data?.meta.total ?? 0} orders • 20% discount applied automatically`}
+          icon={<ShoppingBag className="h-4 w-4" />}
+          actions={
+            <div className="flex items-center gap-2 text-xs">
+              <span className="text-muted font-medium">Admin Comm %:</span>
+              <Input
+                type="number"
+                className="h-8 w-20 text-xs"
+                placeholder={String(commData?.defaultCommissionPercent ?? 10)}
+                value={commissionPercentInput}
+                onChange={(e) => setCommissionPercentInput(e.target.value)}
+              />
+            </div>
+          }
+        />
         <div className="border-b border-border px-5 py-4">
           <SearchToolbar search={search} onSearchChange={setSearch} placeholder="Search orders, patients..." />
         </div>
@@ -99,15 +134,20 @@ export function MerchantOrdersPage() {
                     )}
                   </td>
                   <td className="px-5 py-4"><StatusBadge status={order.status} /></td>
-                  <td className="px-5 py-4 text-muted">{order.createdAt}</td>
+                  <td className="px-5 py-4 text-xs text-muted">{formatDateTimeDDMMYY(order.createdAt)}</td>
                   <td className="px-5 py-4 flex flex-wrap gap-2">
                     {!order.invoiceNumber ? (
                       <Button
                         size="sm"
-                        onClick={() => billMutation.mutate(order.id)}
+                        onClick={() =>
+                          billMutation.mutate({
+                            orderId: order.id,
+                            commissionPercent: commissionPercentInput.trim() ? Number(commissionPercentInput) : undefined,
+                          })
+                        }
                         loading={billMutation.isPending}
                       >
-                        <Receipt className="h-3.5 w-3.5 mr-1" /> Prepare &amp; Generate Bill
+                        <Receipt className="h-3.5 w-3.5 mr-1" /> Prepare &amp; Print Bill
                       </Button>
                     ) : (
                       <>
@@ -142,6 +182,87 @@ export function MerchantOrdersPage() {
         )}
       </DataCard>
 
+      {/* Merchant-to-Admin Commission Bills & Daily Auto Total */}
+      <DataCard>
+        <DataCardHeader
+          title="Commission Bills Sent to Admin"
+          description={`Today (${commData?.todayDate || "Today"}): ₹${Number(commData?.todayTotalSent || 0).toFixed(2)} across ${commData?.todayBillsCount || 0} bills`}
+          icon={<IndianRupee className="h-4 w-4 text-emerald-600" />}
+        />
+        <div className="grid gap-3 px-5 pb-4 sm:grid-cols-4">
+          <div className="rounded-xl border border-border bg-surface/50 p-3">
+            <p className="text-[11px] text-muted">Today Customer Bills (20% Off)</p>
+            <p className="text-lg font-bold text-foreground">{formatCurrency(commData?.todayOrderTotal || 0, "INR")}</p>
+          </div>
+          <div className="rounded-xl border border-border bg-surface/50 p-3">
+            <p className="text-[11px] text-muted">Today Sent to Admin (+ Auto)</p>
+            <p className="text-lg font-bold text-primary">{formatCurrency(commData?.todayTotalSent || 0, "INR")}</p>
+          </div>
+          <div className="rounded-xl border border-border bg-surface/50 p-3">
+            <p className="text-[11px] text-muted">Today Paid by Admin</p>
+            <p className="text-lg font-bold text-emerald-600">{formatCurrency(commData?.todayPaidByAdmin || 0, "INR")}</p>
+          </div>
+          <div className="rounded-xl border border-border bg-surface/50 p-3">
+            <p className="text-[11px] text-muted">Pending Admin Payout</p>
+            <p className="text-lg font-bold text-amber-600">{formatCurrency(commData?.allTimePending || 0, "INR")}</p>
+          </div>
+        </div>
+        <div className="overflow-x-auto border-t border-border">
+          <table className="w-full min-w-[820px] text-left text-xs">
+            <thead className="bg-surface uppercase text-muted">
+              <tr>
+                <th className="px-5 py-3">Bill #</th>
+                <th className="px-5 py-3">Order / Customer Invoice</th>
+                <th className="px-5 py-3">Customer Total</th>
+                <th className="px-5 py-3">Admin Comm %</th>
+                <th className="px-5 py-3">Bill Sent to Admin</th>
+                <th className="px-5 py-3">Date &amp; Time</th>
+                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3">Paid by Admin</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {(commData?.bills || []).length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-5 py-6 text-center text-muted">
+                    Generate a customer bill above to send the commission bill to Admin automatically.
+                  </td>
+                </tr>
+              )}
+              {(commData?.bills || []).map((b: any) => (
+                <tr key={b.id}>
+                  <td className="px-5 py-3 font-mono font-semibold text-primary">{b.billNumber}</td>
+                  <td className="px-5 py-3">{b.orderNumber} / {b.customerInvoiceNumber || "—"}</td>
+                  <td className="px-5 py-3 font-medium">{formatCurrency(b.orderSubtotal, "INR")}</td>
+                  <td className="px-5 py-3">{b.commissionPercent}%</td>
+                  <td className="px-5 py-3 font-bold text-foreground">{formatCurrency(b.commissionAmount, "INR")}</td>
+                  <td className="px-5 py-3 text-muted">{formatDateTimeDDMMYY(b.createdAt)}</td>
+                  <td className="px-5 py-3">
+                    <StatusBadge status={b.paymentStatus === "PAID_BY_ADMIN" ? "completed" : "pending"} />
+                  </td>
+                  <td className="px-5 py-3">
+                    {b.paymentStatus === "PAID_BY_ADMIN" ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Paid by Admin
+                      </span>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => paidByAdminMutation.mutate(b.id)}
+                        loading={paidByAdminMutation.isPending}
+                      >
+                        Paid by Admin
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </DataCard>
+
       {/* Pharmacy Tax Bill Modal */}
       {activeBill && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -160,7 +281,9 @@ export function MerchantOrdersPage() {
             </div>
 
             <div className="rounded-xl bg-surface p-3 text-xs space-y-1">
-              <p className="font-bold text-foreground">Invoice #: {activeBill.invoiceNumber}</p>
+              <p className="font-bold text-foreground">
+                Invoice #: {activeBill.invoiceNumber} • {formatDateTimeDDMMYY(activeBill.generatedAt)}
+              </p>
               <p>Patient Name: <strong>{activeBill.patient?.name}</strong></p>
               <p>Phone: {activeBill.patient?.phone}</p>
               <p>Address: {activeBill.patient?.address?.addressLine1 || activeBill.patient?.address?.street || "Kolkata, WB"}</p>
@@ -169,16 +292,21 @@ export function MerchantOrdersPage() {
             <div className="border-t border-b border-border py-3 space-y-2 text-xs">
               {(activeBill.items || []).map((item: any, idx: number) => (
                 <div key={idx} className="flex justify-between">
-                  <span>{item.medicineName} × {item.quantity}</span>
+                  <span>
+                    {item.medicineName} × {item.quantity}
+                    {item.mrp > item.unitPrice ? (
+                      <span className="ml-1.5 text-emerald-600">(MRP ₹{item.mrp} • {item.discountPercent || 20}% off)</span>
+                    ) : null}
+                  </span>
                   <span className="font-semibold">₹{Number(item.totalPrice).toFixed(2)}</span>
                 </div>
               ))}
             </div>
 
             <div className="space-y-1 text-sm">
-              <div className="flex justify-between text-xs text-muted">
+              <div className="flex justify-between text-xs text-emerald-600 font-semibold">
                 <span>Delivery Fee</span>
-                <span>₹{Number(activeBill.deliveryFee || 0).toFixed(2)}</span>
+                <span>FREE (₹0.00)</span>
               </div>
               <div className="flex justify-between font-bold text-base">
                 <span>Total Bill Amount</span>
@@ -188,7 +316,7 @@ export function MerchantOrdersPage() {
 
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => window.print()}>
-                <Printer className="h-4 w-4 mr-1" /> Print Bill
+                <Printer className="h-4 w-4 mr-1" /> Print Bill for Delivery Boy
               </Button>
               <Button onClick={() => setActiveBill(null)}>Done</Button>
             </div>

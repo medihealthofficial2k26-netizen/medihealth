@@ -209,8 +209,28 @@ export const merchantService = {
     return data;
   },
 
-  async prepareAndGenerateBill(orderId: string, notes?: string) {
-    const { data } = await httpClient.post(`/merchant/orders/${orderId}/prepare-bill`, { notes });
+  async prepareAndGenerateBill(orderId: string, payload?: { notes?: string; commissionPercent?: number }) {
+    const { data } = await httpClient.post(`/merchant/orders/${orderId}/prepare-bill`, payload || {});
+    return data;
+  },
+
+  async getCommissionBills() {
+    const { data } = await httpClient.get<{
+      defaultCommissionPercent: number;
+      todayDate: string;
+      todayBillsCount: number;
+      todayOrderTotal: number;
+      todayTotalSent: number;
+      todayPaidByAdmin: number;
+      allTimeTotalSent: number;
+      allTimePending: number;
+      bills: any[];
+    }>("/merchant/commission-bills");
+    return data;
+  },
+
+  async markCommissionBillPaidByAdmin(billId: string) {
+    const { data } = await httpClient.put(`/merchant/commission-bills/${billId}/paid-by-admin`);
     return data;
   },
 
@@ -221,6 +241,16 @@ export const merchantService = {
 
   async getNotifications() {
     const { data } = await httpClient.get<{ data: any[]; unreadCount: number }>("/merchant/notifications");
+    return data;
+  },
+
+  async markNotificationRead(id: string) {
+    const { data } = await httpClient.put(`/merchant/notifications/${id}/read`);
+    return data;
+  },
+
+  async markAllNotificationsRead() {
+    const { data } = await httpClient.put("/merchant/notifications/read-all");
     return data;
   },
 };
